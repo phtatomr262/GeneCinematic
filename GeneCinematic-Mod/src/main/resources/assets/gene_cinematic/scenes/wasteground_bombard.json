@@ -1,0 +1,73 @@
+{
+  "_note": "废弃地 · 电磁炮轰炸。事件型场景（duration = 0）：服务器每个落点发一次 strike 事件，带 pos（落点世界坐标）、delay（红圈刻数，默认 50）、radius（伤害半径，默认 6）。$delay / $radius 会替换成事件参数。",
+  "id": "wasteground_bombard",
+  "duration": 0,
+  "skippable": false,
+  "events": {
+    "strike": [
+      {
+        "t": 0,
+        "effect": "warning_circle",
+        "pos": "@event",
+        "radius": "$radius",
+        "ticks": "$delay",
+        "color": "#FF2A2A",
+        "fill_alpha": 0.16,
+        "_note": "外圈固定、内圈收缩到 0 的那一刻爆炸；任何画质都不降级"
+      },
+      {
+        "t": 10,
+        "effect": "projectile_trail",
+        "from": "@event+0,30,0",
+        "to": "@event",
+        "ticks": "$delay-10",
+        "ease": "linear",
+        "color": "#A8D8FF",
+        "width": 0.35,
+        "length": 9,
+        "_note": "炮弹模型仍是服务器的 ArcartX 实体（railgun_shell），这里只画拖尾"
+      },
+      {
+        "t": "$delay",
+        "effect": "impact_flash",
+        "pos": "@event",
+        "radius": 10,
+        "ticks": 8,
+        "color": "#CFE8FF",
+        "stars": 16
+      },
+      {
+        "t": "$delay",
+        "effect": "screen_shake",
+        "pos": "@event",
+        "strength": 0.9,
+        "near": 12,
+        "radius": 24,
+        "ticks": 10
+      },
+      {
+        "t": "$delay",
+        "effect": "debris_burst",
+        "pos": "@event+0,0.4,0",
+        "count": 12,
+        "speed": 0.45,
+        "size": 0.22,
+        "lifetime": 40,
+        "color": "#5A5A60",
+        "spark_color": "#A8D8FF",
+        "up": 1.0,
+        "smoke": true
+      },
+      {
+        "t": "$delay",
+        "effect": "scorch_decal",
+        "pos": "@event",
+        "radius": 5,
+        "lifetime": 100,
+        "fade": 30,
+        "ember": true,
+        "_note": "焦痕停留 5 秒后淡出"
+      }
+    ]
+  }
+}

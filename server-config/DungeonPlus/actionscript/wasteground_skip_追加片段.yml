@@ -1,0 +1,20 @@
+# =====================================================================
+# 【GCINE 2026-12-13】把下面这一组追加到 plugins/DungeonPlus/actionscript/wasteground.yml 末尾
+#
+# GeneCinematicBridge 在「全员长按跳过」成立时，按 config.yml 的 on-skip-commands 以控制台执行：
+#     dungeon script wasteground_skip <队长名>
+# （DungeonPlus 1.4.6 的 /dungeon script <脚本组> [玩家]，按 jar 里的命令结构推断，请在测试服执行一次确认）
+#
+# 这一组负责 DungeonPlus 这边的收尾：停掉 con9（否则剩下的台词会继续播，第 120 秒还会再进一次开打流程），
+# 然后直接进入开打。MM 那边（删导演、唤醒 BOSS）由插件同时执行的 MM 技能 废弃地演出_跳过 负责。
+#
+# $task 的 stop 写法以 DungeonPlus 实际支持的为准；如果你们的开打流程脚本不叫 wasteground_boss_awake，改成实际名字。
+# =====================================================================
+wasteground_skip:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con9;operation=stop} @dungeon
+      - $script{script=wasteground_boss_awake;leader=true} @player

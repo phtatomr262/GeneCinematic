@@ -1,0 +1,150 @@
+# 2026-12-13 废弃地 · 克雷瑟斯苏醒 场景演绎（[GCINE] 已接入 GeneCinematic MOD，改动见行内 [GCINE] 注释）（设计见 docs/废弃地_克雷瑟斯苏醒场景演绎设计_20261211.md v2）
+# 技能见 机械战警/skills/废弃地演出-Skills.yml
+#
+# 用法：
+#   第一~三幕：con9 开始时，在 BOSS 出生点刷一只 废弃地_演出导演，之后全部演出由它按时间轴执行。
+#             第 112 秒由导演直接执行 克雷瑟斯唤醒（E 难度的 DungeonPlus 不要再执行一次唤醒）。
+#   第五幕：  con10 最后一句台词之后，在 BOSS 出生点刷一只 废弃地_轰炸器。BOSS 死后它自己移除。
+#
+# 所有怪物都有兜底移除，副本中途解散也不会残留。
+#
+# 【只给 E 难度（剧情模式）用】
+#   这些怪物只由 DungeonPlus 里「剧情模式 >= 1」的分支刷出，N/H 难度不会刷，也不影响 N/H。
+#   本文件不引用、不修改任何 BOSS 怪物（克雷瑟斯 / _N / _H），BOSS 配置保持原样。
+
+# ---------------- 导演：第一~三幕时间轴 ----------------
+废弃地_演出导演:
+ Template: 盔甲架载体模板
+ Display: '演出导演'
+ Options:
+  HideName: true
+  HideHitBox: true
+ Variables:
+  # 4 个光束控制器的位置（y 抬高 1 格，红线从控制器顶部出发）
+  控制器1: -368.5,81,-147.5
+  控制器2: -402.5,81,-147.5
+  控制器3: -402.5,81,-181.5
+  控制器4: -368.5,81,-181.5
+  # 第 8 秒阿克塞尔出现的位置
+  阿克塞尔坐标: -368,76,-165
+  # 第二幕废铁坠落：落点离 BOSS 中心的最小/最大距离
+  落石最小半径: 8
+  落石最大半径: 22
+  # 第二幕第 70 秒的全景镜头（ArcartX camera scene 名字，待确认）
+  全景镜头: wastebossjt
+ Skills:
+ - skill:废弃地演出_时间轴 @self ~onspawn
+ - remove{delay=2500} @self ~onspawn
+
+# ---------------- 第一幕：控制器逆流红线 ----------------
+# 刷在每个控制器上，每 5 刻画一条红线到 BOSS 胸口
+废弃地_控制器逆流:
+ Template: 盔甲架载体模板
+ Display: '控制器逆流'
+ Options:
+  HideName: true
+  HideHitBox: true
+ Variables:
+  BOSS胸口: -386,86,-165
+  红线粗细: 0.8
+  红线间距: 0.6
+ Skills:
+ - skill:控制器逆流_画线 @self ~onTimer:5
+ - remove{delay=2400} @self ~onspawn
+
+# ---------------- 第一~二幕：阿克塞尔 ----------------
+# 出生时面朝西边的 BOSS、背对玩家；第 19 秒转身面朝东边；第 102 秒向后飞进 BOSS 胸口。
+# 模型 mob/feiqidi/Axel：idle(循环) turn(1.5s) open_arms(2.5s 停末帧) fly_in(3s 停末帧)
+废弃地_阿克塞尔演出:
+ Template: 盔甲架可见载体模板
+ Display: '阿克塞尔'
+ Options:
+  HideName: true
+  HideHitBox: true
+  NoGravity: true
+ Variables:
+  初始朝向: 90
+  转身后朝向: -90
+  能量环半径: 1.2
+  # 飞入：每刻向后退多少格、上升多少格，共 60 刻（约后退 18 格、上升 6 格）
+  # 如果 fly_in 动画自带位移，把这两个值改成 0
+  飞入每刻后退: 0.3
+  飞入每刻上升: 0.1
+ Skills:
+ - setrotation{yaw=<caster.var.初始朝向>;pitch=0} @self ~onspawn
+ - model{m=mob/feiqidi/Axel} @self ~onspawn
+ # [GCINE] 把阿克塞尔的实体 ID 告诉 MOD（黑雾跟着他显形；第 102 秒的光带拖尾也跟着他）
+ - gcine{scene=wasteground_awaken;event=bind;bind=axel;entity=@caster} @pir{r=96} ~onspawn
+ - e:p{p=large_smoke;a=20;hs=0.4;vs=1;s=0.02} @selflocation{y=1} ~onspawn
+ - skill:阿克塞尔演出_能量环 @self ~onTimer:4 ?hastag{t=能量环}
+ - remove{delay=2300} @self ~onspawn
+
+# ---------------- 第五幕：覆盖轰炸 ----------------
+# 刷在 BOSS 出生点。每 25 秒一轮，BOSS 死后自动移除。
+废弃地_轰炸器:
+ Template: 盔甲架载体模板
+ Display: '轰炸器'
+ Options:
+  HideName: true
+  HideHitBox: true
+ Variables:
+  每轮追人落点: 4
+  每轮随机落点: 4
+  随机落点半径: 22
+  # 预警圈半径写死在技能里（genewarning 不读变量），这里只用于伤害判定，两边要一致
+  伤害半径: 6
+  玩家伤害: 371  # 待数值确认（参考克雷瑟斯H 炮击范围伤害）
+  # BOSS 站进圈里时扣的最大生命百分比
+  BOSS百分比伤害: 0.01
+ Skills:
+ - skill:废弃地轰炸_一轮{delay=20} @self ~onspawn
+ - skill:废弃地轰炸_一轮 @self ~onTimer:500
+ # 不认具体的 BOSS 怪物名：由 DungeonPlus 的 wasteground_ending 用命令清掉；
+ # 兜底 20 分钟后自动移除（副本中途解散也不会残留）
+ - remove{delay=24000} @self ~onspawn
+
+# 炮弹：轰炸时从红圈正上方落下（projectile 的 bullet）
+废弃地_炮弹:
+ Template: 盔甲架可见载体模板
+ Options:
+  HideName: true
+  HideHitBox: true
+ Skills:
+ - model{m=mob/feiqidi/railgun_shell} @self ~onspawn
+ - e:p{p=soul_fire_flame;a=3;hs=0.1;vs=0.3;s=0.01} @selflocation{y=1} ~onTimer:1
+ - remove{delay=40} @self ~onspawn
+
+# 爆炸特效：原始宽 48 格，缩放 0.25 后直径约 12 格，正好盖住半径 6 的红圈
+废弃地_爆炸特效:
+ Template: 盔甲架可见载体模板
+ Options:
+  HideName: true
+  HideHitBox: true
+ Skills:
+ - model{m=mob/feiqidi/railgun_explosion;s=0.25} @self ~onspawn
+ - animation{n=explode;k=1000;delay=1} @self ~onspawn
+ - remove{delay=24} @self ~onspawn
+
+# 轰炸 / 落石的落点标记：刷在落点上，自己执行落点技能后移除
+# （盔甲架没有仇恨目标，不能用 origin=@targetlocation，所以改成在落点刷标记）
+废弃地_轰炸落点:
+ Template: 盔甲架载体模板
+ Options:
+  HideName: true
+  HideHitBox: true
+  NoGravity: true
+ Variables:
+  玩家伤害: 371  # 待数值确认
+ Skills:
+ - skill:废弃地轰炸_落点 @self ~onspawn
+ - remove{delay=80} @self ~onspawn
+
+废弃地_落石落点:
+ Template: 盔甲架载体模板
+ Options:
+  HideName: true
+  HideHitBox: true
+  NoGravity: true
+ Skills:
+ - skill:废弃地演出_落石落点 @self ~onspawn
+ - remove{delay=40} @self ~onspawn

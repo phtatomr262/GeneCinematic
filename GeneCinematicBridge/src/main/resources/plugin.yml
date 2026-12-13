@@ -1,0 +1,16 @@
+name: GeneCinematicBridge
+version: '${version}'
+main: com.gene.cinematic.bridge.GeneCinematicBridge
+api-version: '1.20'
+description: 'GeneCinematic 场景演绎服务端桥接：服务器管逻辑，客户端 MOD 管画面'
+authors: [Gene]
+softdepend: [MythicMobs, PlaceholderAPI]
+commands:
+  gcine:
+    description: GeneCinematic 场景演绎调试命令
+    usage: /gcine <play|event|stop|skip|status|sessions|reload>
+    permission: gcine.admin
+permissions:
+  gcine.admin:
+    description: 使用 /gcine 调试命令
+    default: op

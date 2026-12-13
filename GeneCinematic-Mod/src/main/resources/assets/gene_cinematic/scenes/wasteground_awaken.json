@@ -1,0 +1,896 @@
+{
+  "_note": "废弃地 · 克雷瑟斯苏醒。boss_chest / boss_head 已按模型实测（keleisesi 缩放 5，born 第 0 帧的 hexin 骨骼）校正。时间单位：刻（20 刻 = 1 秒），坐标相对锚点（服务器发来，默认 BOSS 出生点 -386,75,-165）。字段说明见 docs/场景JSON字段说明.md。",
+  "id": "wasteground_awaken",
+  "duration": 2400,
+  "skippable": true,
+  "anchors": {
+    "boss_base": [
+      0,
+      0,
+      0
+    ],
+    "boss_chest": [
+      1.8,
+      14.3,
+      0
+    ],
+    "boss_head": [
+      1.9,
+      20,
+      0
+    ],
+    "ctrl1": [
+      17.5,
+      6,
+      17.5
+    ],
+    "ctrl2": [
+      -16.5,
+      6,
+      17.5
+    ],
+    "ctrl3": [
+      -16.5,
+      6,
+      -16.5
+    ],
+    "ctrl4": [
+      17.5,
+      6,
+      -16.5
+    ],
+    "axel": [
+      18,
+      1,
+      0
+    ],
+    "axel_body": [
+      18,
+      2.2,
+      0
+    ],
+    "axel_end": [
+      0,
+      8.2,
+      0
+    ]
+  },
+  "timeline": [
+    {
+      "t": 0,
+      "id": "beam_1",
+      "effect": "beam",
+      "from": "@ctrl1",
+      "to": "@boss_chest",
+      "width": 0.15,
+      "color": "#FF2020",
+      "core_color": "#FFD0D0",
+      "texture": "beam/energy_flow",
+      "tile": 1.0,
+      "uv_speed": 1.5,
+      "bloom": 1.0,
+      "jitter": 0.03,
+      "grow": 10,
+      "dots": 6,
+      "until": 2110,
+      "_note": "7.3.1 控制器1 -> BOSS 胸口，能量从控制器流向 BOSS；105 秒收回"
+    },
+    {
+      "t": 0,
+      "id": "beam_2",
+      "effect": "beam",
+      "from": "@ctrl2",
+      "to": "@boss_chest",
+      "width": 0.15,
+      "color": "#FF2020",
+      "core_color": "#FFD0D0",
+      "texture": "beam/energy_flow",
+      "tile": 1.0,
+      "uv_speed": 1.5,
+      "bloom": 1.0,
+      "jitter": 0.03,
+      "grow": 10,
+      "dots": 6,
+      "until": 2110
+    },
+    {
+      "t": 0,
+      "id": "beam_3",
+      "effect": "beam",
+      "from": "@ctrl3",
+      "to": "@boss_chest",
+      "width": 0.15,
+      "color": "#FF2020",
+      "core_color": "#FFD0D0",
+      "texture": "beam/energy_flow",
+      "tile": 1.0,
+      "uv_speed": 1.5,
+      "bloom": 1.0,
+      "jitter": 0.03,
+      "grow": 10,
+      "dots": 6,
+      "until": 2110
+    },
+    {
+      "t": 0,
+      "id": "beam_4",
+      "effect": "beam",
+      "from": "@ctrl4",
+      "to": "@boss_chest",
+      "width": 0.15,
+      "color": "#FF2020",
+      "core_color": "#FFD0D0",
+      "texture": "beam/energy_flow",
+      "tile": 1.0,
+      "uv_speed": 1.5,
+      "bloom": 1.0,
+      "jitter": 0.03,
+      "grow": 10,
+      "dots": 6,
+      "until": 2110
+    },
+    {
+      "t": 0,
+      "id": "sparks_1",
+      "effect": "sparks",
+      "pos": "@ctrl1",
+      "rate": 8,
+      "radius": 0.6,
+      "color": "#FF4040",
+      "arcs": 2,
+      "arc_len": 1.2,
+      "until": 2100
+    },
+    {
+      "t": 0,
+      "id": "sparks_2",
+      "effect": "sparks",
+      "pos": "@ctrl2",
+      "rate": 8,
+      "radius": 0.6,
+      "color": "#FF4040",
+      "arcs": 2,
+      "arc_len": 1.2,
+      "until": 2100
+    },
+    {
+      "t": 0,
+      "id": "sparks_3",
+      "effect": "sparks",
+      "pos": "@ctrl3",
+      "rate": 8,
+      "radius": 0.6,
+      "color": "#FF4040",
+      "arcs": 2,
+      "arc_len": 1.2,
+      "until": 2100
+    },
+    {
+      "t": 0,
+      "id": "sparks_4",
+      "effect": "sparks",
+      "pos": "@ctrl4",
+      "rate": 8,
+      "radius": 0.6,
+      "color": "#FF4040",
+      "arcs": 2,
+      "arc_len": 1.2,
+      "until": 2100
+    },
+    {
+      "t": 160,
+      "id": "axel_fog",
+      "effect": "fog_spread",
+      "pos": "@axel",
+      "radius_from": 0.5,
+      "radius_to": 4,
+      "ticks": 30,
+      "hold": 60,
+      "fade": 20,
+      "color": "#2A0808",
+      "ember_color": "#FF2020",
+      "density": 1.0,
+      "height": 1.6,
+      "_note": "7.3.2 黑红色雾 0.5 -> 4 格，1.5 秒扩散，保持 3 秒后淡出"
+    },
+    {
+      "t": 160,
+      "id": "axel_cover",
+      "effect": "fade_entity",
+      "follow": "@entity:axel",
+      "follow_fallback": "@axel",
+      "ticks": 30,
+      "height": 2.6,
+      "radius": 0.9,
+      "color": "#140606",
+      "density": 1.6,
+      "_note": "ArcartX 模型不能改透明度：用浓烟遮住出现的瞬间（需求文档 14 章问题 4 的退化方案）"
+    },
+    {
+      "t": 380,
+      "id": "rune",
+      "effect": "ring_decal",
+      "pos": "@axel",
+      "radius": 1.2,
+      "texture": "decal/rune_ring",
+      "rotate_speed": 30,
+      "color": "#FF3030",
+      "fade_in": 12,
+      "fade_out": 6,
+      "glow": 0.35,
+      "embers": 4,
+      "until": 2046,
+      "_note": "7.3.3 半径 1.2，每秒 30 度；87 秒扩大，102 秒收缩消失"
+    },
+    {
+      "t": 380,
+      "id": "rune_haze",
+      "effect": "heat_haze",
+      "pos": "@axel",
+      "radius": 1.8,
+      "strength": 0.15,
+      "height": 0.8,
+      "until": 2040
+    },
+    {
+      "t": 680,
+      "id": "ctrl4_flash",
+      "effect": "impact_flash",
+      "pos": "@ctrl4",
+      "radius": 12,
+      "ticks": 10,
+      "color": "#FFC080",
+      "stars": 20,
+      "_note": "7.3.4 动态光（贴地光斑） + 碎片 + 烟柱 + 按距离震屏"
+    },
+    {
+      "t": 680,
+      "id": "ctrl4_ring",
+      "effect": "burst_ring",
+      "pos": "@ctrl4",
+      "radius": 4,
+      "ticks": 6,
+      "color": "#FFA040",
+      "count": 20
+    },
+    {
+      "t": 680,
+      "id": "ctrl4_debris",
+      "effect": "debris_burst",
+      "pos": "@ctrl4",
+      "count": 26,
+      "speed": 0.6,
+      "size": 0.35,
+      "lifetime": 60,
+      "color": "#6B5A4E",
+      "spark_color": "#FFB060",
+      "up": 0.6,
+      "smoke": true
+    },
+    {
+      "t": 680,
+      "id": "ctrl4_smoke",
+      "effect": "emitter",
+      "pos": "@ctrl4",
+      "sprite": "smoke",
+      "rate": 30,
+      "radius": 0.8,
+      "height": 0.5,
+      "velocity": [
+        0,
+        0.12,
+        0
+      ],
+      "spread": 0.02,
+      "life": [
+        30,
+        50
+      ],
+      "size": [
+        0.8,
+        2.2
+      ],
+      "color": "#E0303030",
+      "color_to": "#00202020",
+      "blend": "alpha",
+      "ticks": 60
+    },
+    {
+      "t": 680,
+      "id": "ctrl4_fire",
+      "effect": "emitter",
+      "pos": "@ctrl4",
+      "sprite": "ember",
+      "rate": 24,
+      "radius": 0.6,
+      "height": 0.4,
+      "velocity": [
+        0,
+        0.08,
+        0
+      ],
+      "spread": 0.04,
+      "life": [
+        15,
+        30
+      ],
+      "size": [
+        0.16,
+        0.03
+      ],
+      "color": "#FFFFC060",
+      "color_to": "#00FF4010",
+      "blend": "add",
+      "ticks": 40
+    },
+    {
+      "t": 680,
+      "id": "ctrl4_shake",
+      "effect": "screen_shake",
+      "pos": "@ctrl4",
+      "strength": 1.4,
+      "near": 20,
+      "radius": 40,
+      "ticks": 18
+    },
+    {
+      "t": 680,
+      "target": "sparks_4",
+      "set": {
+        "rate": 24,
+        "arcs": 4,
+        "arc_len": 1.6
+      },
+      "_note": "爆炸后控制器 4 顶部火花变多"
+    },
+    {
+      "t": 680,
+      "target": "beam_4",
+      "set": {
+        "flicker": 1,
+        "jitter": 0.08
+      },
+      "_note": "光束保留但不稳定：每 1~2 秒随机断开 0.1 秒"
+    },
+    {
+      "t": 780,
+      "id": "scrap_rain",
+      "effect": "falling_debris",
+      "pos": "@anchor",
+      "min_radius": 8,
+      "max_radius": 22,
+      "height": 24,
+      "interval": 20,
+      "spawn_until": 1220,
+      "lifetime": 100,
+      "sink": 20,
+      "size": [
+        0.5,
+        1.3
+      ],
+      "color": "#8A7A6C",
+      "sound": "minecraft:block.anvil.land",
+      "volume": 0.6,
+      "pitch": 0.5,
+      "until": 1400,
+      "_note": "7.3.5 每秒 1 块（低画质每 2 秒），落点由服务器种子决定，所有人一样；纯视觉，无碰撞"
+    },
+    {
+      "t": 1240,
+      "target": "beam_1",
+      "animate": {
+        "width": [
+          0.15,
+          0.6
+        ],
+        "uv_speed": 3.0,
+        "bloom": 2.0,
+        "dot_size": 0.3,
+        "ticks": 40,
+        "ease": "ease_out"
+      },
+      "_note": "7.3.6 2 秒内 0.15 -> 0.6，流速 3 格/秒"
+    },
+    {
+      "t": 1240,
+      "target": "beam_2",
+      "animate": {
+        "width": [
+          0.15,
+          0.6
+        ],
+        "uv_speed": 3.0,
+        "bloom": 2.0,
+        "dot_size": 0.3,
+        "ticks": 40,
+        "ease": "ease_out"
+      }
+    },
+    {
+      "t": 1240,
+      "target": "beam_3",
+      "animate": {
+        "width": [
+          0.15,
+          0.6
+        ],
+        "uv_speed": 3.0,
+        "bloom": 2.0,
+        "dot_size": 0.3,
+        "ticks": 40,
+        "ease": "ease_out"
+      }
+    },
+    {
+      "t": 1240,
+      "target": "beam_4",
+      "animate": {
+        "width": [
+          0.15,
+          0.6
+        ],
+        "uv_speed": 3.0,
+        "bloom": 2.0,
+        "dot_size": 0.3,
+        "ticks": 40,
+        "ease": "ease_out"
+      }
+    },
+    {
+      "t": 1240,
+      "id": "boss_glow",
+      "effect": "glow_cracks",
+      "pos": "@boss_base",
+      "radius": 5.5,
+      "height": 20,
+      "chest": [
+        1.8,
+        14.3,
+        0
+      ],
+      "chest_size": 3.5,
+      "color": "#FF2A1A",
+      "pulse_period": 24,
+      "intensity": 1.0,
+      "cracks": 44,
+      "embers": 8,
+      "until": 2250,
+      "_note": "BOSS 体表红光，心跳脉冲 1.2 秒一次，越来越快"
+    },
+    {
+      "t": 1240,
+      "target": "boss_glow",
+      "animate": {
+        "pulse_period": 10,
+        "ticks": 1000,
+        "ease": "ease_in"
+      },
+      "_note": "到 112 秒前缩短到 0.5 秒一次"
+    },
+    {
+      "t": 1240,
+      "id": "boss_embers",
+      "effect": "emitter",
+      "pos": "@boss_base",
+      "sprite": "ember",
+      "rate": 12,
+      "radius": 7,
+      "height": 21,
+      "velocity": [
+        0,
+        0.03,
+        0
+      ],
+      "spread": 0.015,
+      "life": [
+        40,
+        70
+      ],
+      "size": [
+        0.12,
+        0.02
+      ],
+      "color": "#FFFF4020",
+      "color_to": "#00FF2010",
+      "blend": "add",
+      "until": 2240
+    },
+    {
+      "t": 1400,
+      "id": "cam_bars",
+      "effect": "letterbox",
+      "height": 0.11,
+      "in": 20,
+      "out": 20,
+      "hide_hud": true,
+      "until": 1700,
+      "_note": "配合 ArcartX 镜头 wastebossjt；只是画面，不限制移动"
+    },
+    {
+      "t": 1700,
+      "target": "beam_1",
+      "set": {
+        "color": "#FFFFFF",
+        "core_color": "#FFFFFF"
+      }
+    },
+    {
+      "t": 1704,
+      "target": "beam_1",
+      "animate": {
+        "color": [
+          "#FFFFFF",
+          "#FF2020"
+        ],
+        "core_color": [
+          "#FFFFFF",
+          "#FFD0D0"
+        ],
+        "ticks": 4
+      }
+    },
+    {
+      "t": 1700,
+      "target": "beam_2",
+      "set": {
+        "color": "#FFFFFF",
+        "core_color": "#FFFFFF"
+      }
+    },
+    {
+      "t": 1704,
+      "target": "beam_2",
+      "animate": {
+        "color": [
+          "#FFFFFF",
+          "#FF2020"
+        ],
+        "core_color": [
+          "#FFFFFF",
+          "#FFD0D0"
+        ],
+        "ticks": 4
+      }
+    },
+    {
+      "t": 1700,
+      "target": "beam_3",
+      "set": {
+        "color": "#FFFFFF",
+        "core_color": "#FFFFFF"
+      }
+    },
+    {
+      "t": 1704,
+      "target": "beam_3",
+      "animate": {
+        "color": [
+          "#FFFFFF",
+          "#FF2020"
+        ],
+        "core_color": [
+          "#FFFFFF",
+          "#FFD0D0"
+        ],
+        "ticks": 4
+      }
+    },
+    {
+      "t": 1700,
+      "target": "beam_4",
+      "set": {
+        "color": "#FFFFFF",
+        "core_color": "#FFFFFF"
+      }
+    },
+    {
+      "t": 1704,
+      "target": "beam_4",
+      "animate": {
+        "color": [
+          "#FFFFFF",
+          "#FF2020"
+        ],
+        "core_color": [
+          "#FFFFFF",
+          "#FFD0D0"
+        ],
+        "ticks": 4
+      }
+    },
+    {
+      "t": 1700,
+      "id": "red_edge",
+      "effect": "edge_vignette",
+      "color": "#FF2020",
+      "ticks": 12,
+      "alpha": 0.6,
+      "size": 0.12,
+      "_note": "7.3.7 屏幕边缘泛红 0.6 秒"
+    },
+    {
+      "t": 1740,
+      "target": "rune",
+      "animate": {
+        "radius": 2.5,
+        "rotate_speed": 90,
+        "ticks": 16,
+        "ease": "ease_out"
+      }
+    },
+    {
+      "t": 1740,
+      "target": "rune_haze",
+      "animate": {
+        "radius": 3.2,
+        "strength": 0.25,
+        "ticks": 16
+      }
+    },
+    {
+      "t": 2040,
+      "target": "rune",
+      "animate": {
+        "radius": 0,
+        "ticks": 6,
+        "ease": "ease_in"
+      }
+    },
+    {
+      "t": 2040,
+      "id": "axel_trail",
+      "effect": "trail",
+      "follow": "@entity:axel+0,1.2,0",
+      "from": "@axel_body",
+      "to": "@axel_end",
+      "ticks": 60,
+      "ease": "ease_in",
+      "width": 0.6,
+      "color": "#FF2020",
+      "length": 6,
+      "embers": 2,
+      "until": 2120,
+      "_note": "7.3.8 跟随阿克塞尔实体（服务器 bind 事件给出实体 ID）；没绑定时按 from->to 走同样的路径"
+    },
+    {
+      "t": 2100,
+      "id": "chest_burst",
+      "effect": "burst_ring",
+      "pos": "@boss_chest",
+      "radius": 5,
+      "ticks": 8,
+      "color": "#FF3030",
+      "count": 32
+    },
+    {
+      "t": 2100,
+      "id": "chest_shake",
+      "effect": "screen_shake",
+      "pos": "@boss_chest",
+      "strength": 0.5,
+      "near": 30,
+      "radius": 60,
+      "ticks": 8
+    },
+    {
+      "t": 2100,
+      "target": "beam_1",
+      "animate": {
+        "start_frac": [
+          0,
+          1
+        ],
+        "ticks": 10,
+        "ease": "ease_in"
+      },
+      "_note": "四条光束沿 控制器 -> 胸口 方向收回（0.5 秒）"
+    },
+    {
+      "t": 2100,
+      "target": "beam_2",
+      "animate": {
+        "start_frac": [
+          0,
+          1
+        ],
+        "ticks": 10,
+        "ease": "ease_in"
+      }
+    },
+    {
+      "t": 2100,
+      "target": "beam_3",
+      "animate": {
+        "start_frac": [
+          0,
+          1
+        ],
+        "ticks": 10,
+        "ease": "ease_in"
+      }
+    },
+    {
+      "t": 2100,
+      "target": "beam_4",
+      "animate": {
+        "start_frac": [
+          0,
+          1
+        ],
+        "ticks": 10,
+        "ease": "ease_in"
+      }
+    },
+    {
+      "t": 2240,
+      "id": "awake_flash",
+      "effect": "screen_flash",
+      "color": "#FFFFFF",
+      "in": 2,
+      "hold": 4,
+      "out": 20,
+      "_note": "7.3.9 受玩家「闪光强度」设置控制"
+    },
+    {
+      "t": 2240,
+      "id": "awake_chroma",
+      "effect": "chromatic",
+      "strength": 0.5,
+      "ticks": 10
+    },
+    {
+      "t": 2240,
+      "id": "awake_fov",
+      "effect": "fov_kick",
+      "amount": 10,
+      "ticks": 10
+    },
+    {
+      "t": 2240,
+      "id": "awake_pillar",
+      "effect": "beam",
+      "from": "@boss_head",
+      "to": "@boss_head+0,40,0",
+      "width": 2.5,
+      "color": "#FFFFFF",
+      "core_color": "#FFFFFF",
+      "uv_speed": 10,
+      "bloom": 2.0,
+      "jitter": 0,
+      "grow": 4,
+      "dots": 10,
+      "dot_size": 0.5,
+      "until": 2300,
+      "_note": "BOSS 头顶向上喷出的白光柱，3 秒内消失"
+    },
+    {
+      "t": 2240,
+      "target": "awake_pillar",
+      "animate": {
+        "width": 0,
+        "alpha": 0,
+        "ticks": 60,
+        "ease": "ease_in"
+      }
+    },
+    {
+      "t": 2240,
+      "id": "awake_sparkle",
+      "effect": "emitter",
+      "pos": "@boss_chest",
+      "sprite": "star",
+      "rate": 60,
+      "radius": 4,
+      "height": 8,
+      "velocity": [
+        0,
+        0.25,
+        0
+      ],
+      "spread": 0.08,
+      "life": [
+        15,
+        30
+      ],
+      "size": [
+        0.4,
+        0.05
+      ],
+      "color": "#FFFFFFFF",
+      "color_to": "#00FFD0D0",
+      "blend": "add",
+      "ticks": 30
+    },
+    {
+      "t": 2240,
+      "target": "boss_glow",
+      "animate": {
+        "intensity": [
+          3.0,
+          0.0
+        ],
+        "ticks": 10
+      }
+    },
+    {
+      "t": 2260,
+      "id": "awake_wave",
+      "effect": "shockwave",
+      "pos": "@anchor",
+      "radius_to": 24,
+      "ticks": 20,
+      "color": "#FFFFFF",
+      "alpha": 0.8,
+      "distortion": 0.6,
+      "shake": 0.6,
+      "dust": true,
+      "_note": "7.3.10 和服务器 throw 推开玩家同一刻"
+    },
+    {
+      "t": 2300,
+      "id": "title_bars",
+      "effect": "letterbox",
+      "height": 0.11,
+      "in": 10,
+      "out": 10,
+      "until": 2372
+    },
+    {
+      "t": 2300,
+      "id": "boss_title",
+      "effect": "title_card",
+      "title": "克雷瑟斯",
+      "subtitle": "「方舟」· 苏醒",
+      "color": "#FF3030",
+      "sub_color": "#A0A0A0",
+      "scale": 4,
+      "sub_scale": 1.5,
+      "in": 10,
+      "hold": 50,
+      "out": 12,
+      "_note": "7.3.11 装了 MOD 的玩家服务器不再发 sendtitle"
+    }
+  ],
+  "events": {
+    "bind": [],
+    "axel_fly": []
+  },
+  "on_skip": [
+    {
+      "t": 0,
+      "effect": "screen_flash",
+      "color": "#FFFFFF",
+      "in": 2,
+      "hold": 4,
+      "out": 20,
+      "_note": "跳过：只播结尾（白闪 + BOSS 名牌），约 2.7 秒"
+    },
+    {
+      "t": 0,
+      "effect": "chromatic",
+      "strength": 0.4,
+      "ticks": 10
+    },
+    {
+      "t": 6,
+      "effect": "letterbox",
+      "height": 0.11,
+      "in": 8,
+      "out": 8,
+      "until": 54
+    },
+    {
+      "t": 6,
+      "effect": "title_card",
+      "title": "克雷瑟斯",
+      "subtitle": "「方舟」· 苏醒",
+      "color": "#FF3030",
+      "sub_color": "#A0A0A0",
+      "scale": 4,
+      "sub_scale": 1.5,
+      "in": 8,
+      "hold": 30,
+      "out": 10
+    }
+  ]
+}
