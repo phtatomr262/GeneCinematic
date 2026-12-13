@@ -93,6 +93,32 @@ public final class GcCommands {
                             com.gene.cinematic.config.GcConfig.save();
                             msg("§7演出镜头已关闭（保持自己的视角，特效照常）");
                             return 1;
+                        }))
+                        .then(Commands.literal("self")
+                                .then(Commands.literal("on").executes(c -> {
+                                    com.gene.cinematic.config.GcConfig.setCameraShowSelf(true);
+                                    com.gene.cinematic.config.GcConfig.save();
+                                    msg("§a演出镜头期间画出自己的身体");
+                                    return 1;
+                                }))
+                                .then(Commands.literal("off").executes(c -> {
+                                    com.gene.cinematic.config.GcConfig.setCameraShowSelf(false);
+                                    com.gene.cinematic.config.GcConfig.save();
+                                    msg("§7演出镜头期间不画自己的身体");
+                                    return 1;
+                                }))))
+                .then(Commands.literal("bloom")
+                        .then(Commands.literal("on").executes(c -> {
+                            com.gene.cinematic.config.GcConfig.setApertureBloom(true);
+                            com.gene.cinematic.config.GcConfig.save();
+                            msg("§aAperture 泛光接入已开启（实验性）");
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            com.gene.cinematic.config.GcConfig.setApertureBloom(false);
+                            com.gene.cinematic.config.GcConfig.save();
+                            msg("§7Aperture 泛光接入已关闭");
+                            return 1;
                         })))
                 .then(Commands.literal("debug").executes(c -> {
                     HudOverlay.debug = !HudOverlay.debug;

@@ -1,151 +1,82 @@
 # 2026-12-13 废弃地 · 克雷瑟斯苏醒 场景演绎技能（怪物见 机械战警/mobs/废弃地演出-Mobs.yml）
 # delay 单位是刻（20 刻 = 1 秒）。注释里的「X 秒」从刷出导演（= con9 开始）算起。
 #
-# 【GCINE 2026-12-13】接入 GeneCinematic 场景演绎 MOD（标了 [GCINE] 的行是新增 / 改动）：
-#   - 装了 MOD 的玩家：画面全部由客户端 MOD 按 wasteground_awaken.json 播放；
-#     GeneCinematicBridge 插件在演出期间丢弃锚点 48 格内发给他们的原版粒子包。
-#   - 没装 MOD 的玩家：仍然看下面这些 MM 粒子（保底），体验和原来一样。
-#   - 场内全员都装了 MOD 时（条件 gcineall），持续画粒子的控制器红线、BOSS 红光、落石干脆不刷，服务器一个粒子包都不发。
-#   - 玩法逻辑（唤醒、推开、伤害、落点）一行都没动。
+# 【GCINE 必装版】GeneCinematic MOD 是必装的，所以这里不再有任何「给没装 MOD 的人看」的保底：
+#   - 画面（红线、能量环、黑雾、废铁雨、BOSS 红光、白闪、冲击波、名牌、镜头）全部由客户端 MOD 按 wasteground_awaken.json 播放；
+#   - 服务器只做：时间轴、阿克塞尔 / 炮弹 / 爆炸的 ArcartX 模型和动画、声音、唤醒、推开、轰炸伤害；
+#   - 不发任何 MM 粒子、不刷保底实体、不发原版标题、不播 ArcartX 镜头。
 
 # ===================== 导演时间轴（第一~三幕） =====================
 废弃地演出_时间轴:
  Skills:
- # [GCINE] 通知装了 MOD 的玩家开始播放（锚点 = BOSS 出生点；中途进入的玩家由插件自动补发进度）
+ # 通知 MOD 开始播放（锚点 = BOSS 出生点；中途进入的玩家由插件自动补发进度）
  - gcine{scene=wasteground_awaken;event=start;anchor=-386,75,-165} @pir{r=96}
- # 0 秒 塔伦：能量流向是反的！→ 4 个控制器连出红线
- # [GCINE] 全员装了 MOD 时不刷红线（?!gcineall），省掉每秒约 800 个粒子包
- - summon{t=废弃地_控制器逆流} @location{l=-368.5,81,-147.5} ?!gcineall{r=96}
- - summon{t=废弃地_控制器逆流} @location{l=-402.5,81,-147.5} ?!gcineall{r=96}
- - summon{t=废弃地_控制器逆流} @location{l=-402.5,81,-181.5} ?!gcineall{r=96}
- - summon{t=废弃地_控制器逆流} @location{l=-368.5,81,-181.5} ?!gcineall{r=96}
+ # 0 秒 塔伦：能量流向是反的！→ 4 个控制器连出红线（MOD 画）
  - s{s=block.beacon.deactivate;p=0.5;v=3} @selflocation
- # 8 秒 ？？？：太晚了… → 阿克塞尔在烟雾里现身
+ # 8 秒 ？？？：太晚了… → 阿克塞尔在烟雾里现身（模型由服务器刷，黑雾由 MOD 画）
  - delay 160
  - summon{t=废弃地_阿克塞尔演出} @location{l=-368,76,-165}
  - s{s=entity.illusioner.prepare_mirror;p=0.7;v=2} @location{l=-368,76,-165}
- # 19 秒 爱丽丝：你就是阿克塞尔！→ 转身，脚下出现能量环
+ # 19 秒 爱丽丝：你就是阿克塞尔！→ 转身（脚下能量环由 MOD 画）
  - delay 220
  - sudoskill{s=阿克塞尔演出_转身} @mir{r=64;target=armorstand;t=废弃地_阿克塞尔演出}
- # 34 秒 最后一个控制器已经无所谓了 → 第 4 个控制器炸开
+ # 34 秒 最后一个控制器已经无所谓了 → 第 4 个控制器炸开（爆炸画面由 MOD 画）
  - delay 300
- - e:p{p=hugeexplosion;a=1;audience=world} @location{l=-368.5,81,-181.5}
- - e:p{p=large_smoke;a=40;hs=1.5;vs=1;s=0.05;audience=world} @location{l=-368.5,81,-181.5}
  - s{s=entity.generic.explode;p=0.8;v=3} @location{l=-368.5,81,-181.5}
- # 39~61 秒 克雷迪亚比任何人都清楚… → 每秒落一块废铁，只做表现
- # [GCINE] 装了 MOD 的人看客户端废铁（一块服务器实体都不用）；有人没装时才刷保底落石，
- #         刷出来的 克雷瑟斯-落石 实体由插件对 MOD 玩家隐藏（config.yml hide-mobs-for-mod-players）
- - delay 100
- - skill{s=废弃地演出_落石;repeat=22;repeati=20} @self ?!gcineall{r=96}
- # 62 秒 塔伦：巨量的能量反应！→ 红线变粗，BOSS 身上冒红光，持续到 112 秒
- - delay 460
- - sudoskill{s=控制器逆流_加粗} @mir{r=64;target=armorstand;t=废弃地_控制器逆流}
- - skill{s=废弃地演出_BOSS发光;repeat=50;repeati=20} @self ?!gcineall{r=96}
- # 70 秒 克雷瑟斯不是武器，是方舟 → 全景镜头
- # [GCINE] 装了 MOD 的人整场由 MOD 镜头一镜到底，这里只给没装 MOD 的人播 ArcartX 镜头（两个镜头同时抢会乱）
- - delay 160
- - cmd{c="a camera scene <target.name> <caster.var.全景镜头>"} @pir{r=96;conditions=[  - gcineinstalled false ]}
- # 85 秒 爱丽丝：你疯了！→ 红线闪一次
- - delay 300
- - sudoskill{s=控制器逆流_闪烁} @mir{r=64;target=armorstand;t=废弃地_控制器逆流}
+ # 39~61 秒 克雷迪亚比任何人都清楚… → 废铁雨（MOD 画，纯客户端，落点由服务器种子决定）
+ # 62 秒 塔伦：巨量的能量反应！→ 红线变粗，BOSS 身上冒红光（MOD 画）
+ # 70 秒 克雷瑟斯不是武器，是方舟 → 全景（MOD 演出镜头一镜到底）
+ # 85 秒 爱丽丝：你疯了！→ 红线闪一次（MOD 画）
+ - delay 1020
+ - s{s=block.beacon.power_select;p=0.5;v=2} @selflocation
  # 87 秒 阿克塞尔：世界是舞台… → 张开双臂
  - delay 40
  - sudoskill{s=阿克塞尔演出_张臂} @mir{r=64;target=armorstand;t=废弃地_阿克塞尔演出}
- # 102 秒 阿克塞尔：赐予神子新生！→ 飞进 BOSS 胸口，3 秒后红线全部消失
+ # 102 秒 阿克塞尔：赐予神子新生！→ 飞进 BOSS 胸口（光带拖尾、红线收回由 MOD 画）
  - delay 300
  - sudoskill{s=阿克塞尔演出_飞入} @mir{r=64;target=armorstand;t=废弃地_阿克塞尔演出}
- - delay 60
- - remove @mir{r=64;target=armorstand;t=废弃地_控制器逆流}
- # 112 秒 白闪 + 唤醒 BOSS
- - delay 140
- - e:p{p=flash;a=1;audience=world} @pir{r=96}
- - e:p{p=end_rod;a=200;hs=6;vs=8;s=0.2;audience=world} @selflocation{y=8}
+ # 112 秒 白闪（MOD 画）+ 唤醒 BOSS
+ - delay 200
  - s{s=entity.lightning_bolt.thunder;p=0.6;v=3} @selflocation
  # 唤醒克雷瑟斯（项目原有技能，对 96 格内的 克雷瑟斯出生 生效）
  - skill{s=克雷瑟斯唤醒} @self
- # 113 秒 冲击波：推开玩家，不造成伤害
+ # 113 秒 冲击波：推开玩家，不造成伤害（冲击波画面由 MOD 画）
  - delay 20
  - skill{s=废弃地演出_冲击波} @self
- # 115 秒 BOSS 名牌
- # [GCINE] 装了 MOD 的人看 MOD 的电影黑边 + 定制名牌，这里只发给没装的人，避免两个标题叠在一起
+ # 115 秒 BOSS 名牌（MOD 画）
  - delay 40
- - sendtitle{title="§c克雷瑟斯";subtitle="§7「方舟」· 苏醒";fadein=10;duration=50;fadeout=10} @pir{r=96;conditions=[  - gcineinstalled false ]}
  - s{s=entity.wither.spawn;p=0.5;v=2} @pir{r=96}
-
-# 第二幕的废铁：在 BOSS 周围随机一点从 24 格高落下，落地只有粒子和声音
-废弃地演出_落石:
- Skills:
- - summon{t=废弃地_落石落点} @rlnc{minr=8;maxr=22;a=1}
-废弃地演出_落石落点:
- Skills:
- - p{fromorigin=True;sfo=0;syo=24;v=24;md=30;bullet=mob;mob=克雷瑟斯-落石;se=False;sb=False;hp=False;hnp=False} @origin{y=-111}
- - delay 20
- - e:p{p=largeexplosion;a=2;hs=1;vs=0.3;audience=world} @origin
- - e:p{p=large_smoke;a=15;hs=1;vs=0.5;s=0.03;audience=world} @origin
- - s{s=block.anvil.land;p=0.5;v=2} @origin
-
-废弃地演出_BOSS发光:
- Skills:
- - e:p{p=reddust;color=#FF3030;size=2;a=40;hs=5;vs=7;audience=world} @selflocation{y=8}
- - e:p{p=flame;a=10;hs=4;vs=6;s=0.02;audience=world} @selflocation{y=8}
 
 废弃地演出_冲击波:
  Skills:
  - throw{v=1.2;vy=0.5} @pir{r=48}
- - effect:particlering{particle=cloud;radius=4;points=24;amount=1;y=0.2}
- - effect:particlering{particle=cloud;radius=8;points=40;amount=1;y=0.2;delay=2}
- - effect:particlering{particle=cloud;radius=12;points=56;amount=1;y=0.2;delay=4}
- - effect:particlering{particle=cloud;radius=16;points=72;amount=1;y=0.2;delay=6}
  - s{s=entity.generic.explode;p=0.5;v=3} @selflocation
-
-# ===================== 控制器逆流红线 =====================
-控制器逆流_画线:
- Skills:
- - effect:particleline{particle=reddust;color=#FF2020;size=<caster.var.红线粗细>;distanceBetween=<caster.var.红线间距>;fromOrigin=false;amount=1} @location{l=-386,86,-165}
-控制器逆流_加粗:
- Skills:
- - setvar{var=caster.红线粗细;type=FLOAT;value=2}
- - setvar{var=caster.红线间距;type=FLOAT;value=0.4}
-控制器逆流_闪烁:
- Skills:
- - effect:particleline{particle=end_rod;distanceBetween=0.5;fromOrigin=false;amount=1} @location{l=-386,86,-165}
- - s{s=block.beacon.power_select;p=0.5;v=2} @selflocation
 
 # ===================== 阿克塞尔 =====================
 # 第 19 秒：播 turn（1.5 秒），播完把实体朝向转到面朝东边，再回到 idle
 阿克塞尔演出_转身:
  Skills:
  - animation{n=turn;k=1500} @self
- - addtag{t=能量环} @self
  - s{s=block.respawn_anchor.charge;p=0.6;v=2} @selflocation
  - delay 30
  - setrotation{yaw=<caster.var.转身后朝向>;pitch=0} @self
-# 第 87 秒：张开双臂（停在末帧），能量环扩大
+# 第 87 秒：张开双臂（停在末帧）
 阿克塞尔演出_张臂:
  Skills:
  - animation{n=open_arms;k=2500} @self
- - setvar{var=caster.能量环半径;type=FLOAT;value=2.5}
-# 第 102 秒：面朝玩家向后飞进 BOSS 胸口，3 秒后在红光里消失
+# 第 102 秒：面朝玩家向后飞进 BOSS 胸口，3 秒后消失
 阿克塞尔演出_飞入:
  Skills:
- # [GCINE] 把阿克塞尔的实体 ID 发给 MOD，光带拖尾跟着他飞（没收到时 MOD 按预设路径画，效果一样）
+ # 把阿克塞尔的实体 ID 发给 MOD，光带拖尾和镜头跟着他飞（没收到时 MOD 按预设路径画，效果一样）
  - gcine{scene=wasteground_awaken;event=axel_fly;bind=axel;entity=@caster} @pir{r=96}
- - removetag{t=能量环} @self
  - animation{n=fly_in;k=3000} @self
  - s{s=entity.evoker.prepare_summon;p=0.6;v=2} @selflocation
  - skill{s=阿克塞尔演出_飞入步进;repeat=60;repeati=1} @self
  - delay 60
- - e:p{p=flash;a=1;audience=world} @selflocation{y=1}
- - e:p{p=reddust;color=#FF2020;size=2;a=60;hs=1;vs=1;audience=world} @selflocation{y=1}
  - remove @self
 阿克塞尔演出_飞入步进:
  Skills:
  - teleport @forward{f=-0.3;y=0.1;lockpitch=true}
- - e:p{p=reddust;color=#FF2020;size=1.2;a=4;hs=0.2;vs=0.4;audience=world} @selflocation{y=1}
-阿克塞尔演出_能量环:
- Skills:
- - effect:particlering{particle=reddust;color=#E54B53;size=0.8;radius=<caster.var.能量环半径>;points=20;amount=1;y=0.1}
- - effect:particlering{particle=witch;radius=<caster.var.能量环半径>;points=10;amount=1;y=0.3}
 
 # ===================== 第五幕 覆盖轰炸（只在 E 难度刷出轰炸器） =====================
 # 每轮：HUD 提示 → 追人落点 + 随机落点，各自 2.5 秒红圈 → 炮弹落下 → 爆炸
@@ -158,21 +89,20 @@
  - summon{t=废弃地_轰炸落点} @rlnc{minr=0;maxr=22;a=4}
 
 # 单个落点：50 刻（2.5 秒）红圈，第 10 刻从 30 格高放炮弹，约 2 秒落地
-# 半径 6 写死在 genewarning 里（插件不读变量），改半径时把轰炸器的「伤害半径」一起改
+# 半径 6 写死在 genewarning 里（插件不读变量），改半径时把轰炸器的「伤害半径」和下面 gcine 的 radius 一起改
 # 由落点标记 废弃地_轰炸落点 自己执行，@origin 就是标记所在位置
 废弃地轰炸_落点:
  Skills:
- # [GCINE] 把落点发给 MOD：贴地预警圈（往里收缩的倒计时环）、炮弹拖尾、落地闪光、5 秒焦痕。
- #         pos=@caster 就是这个落点标记的位置；delay / radius 要和下面的红圈时长、伤害半径一致
+ # 把落点发给 MOD：贴地预警圈（往里收缩的倒计时环）、炮弹拖尾、落地闪光、5 秒焦痕。
+ # pos=@caster 就是这个落点标记的位置；delay / radius 要和下面的红圈时长、伤害半径一致
  - gcine{scene=wasteground_bombard;event=strike;pos=@caster;delay=50;radius=6} @pir{r=96}
- # genewarning 第一期保留给所有人（要躲的机制，宁可两层叠在一起也不能有人看不到），MOD 的预警圈画在它上面
+ # genewarning 是你们自己的预警插件，不属于 MM 保底粒子，先保留（MOD 的预警圈画在它上面）。
+ # 确认 MOD 预警圈够用后，可以删掉下面这一行
  - genewarning{shape=circle;radius=6;ticks=50} @origin
  - delay 10
  - p{fromorigin=True;sfo=0;syo=30;v=15;md=31;bullet=mob;mob=废弃地_炮弹;se=False;sb=False;hp=False;hnp=False} @origin{y=-111}
  - delay 40
  - summon{t=废弃地_爆炸特效} @origin
- - e:p{p=hugeexplosion;a=1;audience=world} @origin
- - e:p{p=soul_fire_flame;a=40;hs=3;vs=0.5;s=0.08;audience=world} @origin{y=0.5}
  - s{s=entity.generic.explode;p=0.8;v=3} @origin
  - s{s=entity.lightning_bolt.impact;p=1.2;v=2} @origin
  # 圈里的玩家
@@ -199,16 +129,13 @@
 # 只清玩家 96 格内的，不影响同时在打的其他副本实例
 废弃地演出_清理:
  Skills:
- - remove @eir{r=96;target=armorstand;conditions=[  - mythicmobtype{t=废弃地_轰炸器,废弃地_演出导演,废弃地_阿克塞尔演出,废弃地_控制器逆流} true ]}
+ - remove @eir{r=96;target=armorstand;conditions=[  - mythicmobtype{t=废弃地_轰炸器,废弃地_演出导演,废弃地_阿克塞尔演出} true ]}
 
-# ===================== [GCINE] 跳过演出（GeneCinematicBridge 在全员同意跳过时，以队长为施法者执行） =====================
-# 服务器逻辑：立即删除导演、阿克塞尔、红线和保底落石，执行 克雷瑟斯唤醒。
+# ===================== 跳过演出（GeneCinematicBridge 在全员同意跳过时，以队长为施法者执行） =====================
+# 服务器逻辑：立即删除导演和阿克塞尔，执行 克雷瑟斯唤醒。白闪和名牌由 MOD 的跳过结尾播放。
 # DungeonPlus 那边（停掉 con9 字幕、进入开打）由插件 config.yml 的 on-skip-commands 调用 wasteground_skip 脚本。
-# 没装 MOD 的队友没有客户端结尾动画，这里给他们补一次原来的白闪和标题。
 废弃地演出_跳过:
  Skills:
- - remove @eir{r=96;target=armorstand;conditions=[  - mythicmobtype{t=废弃地_演出导演,废弃地_阿克塞尔演出,废弃地_控制器逆流,废弃地_落石落点} true ]}
+ - remove @eir{r=96;target=armorstand;conditions=[  - mythicmobtype{t=废弃地_演出导演,废弃地_阿克塞尔演出} true ]}
  - skill{s=克雷瑟斯唤醒} @self
- - e:p{p=flash;a=1} @pir{r=96;conditions=[  - gcineinstalled false ]}
- - sendtitle{title="§c克雷瑟斯";subtitle="§7「方舟」· 苏醒";fadein=10;duration=50;fadeout=10} @pir{r=96;conditions=[  - gcineinstalled false ]}
  - s{s=entity.wither.spawn;p=0.5;v=2} @pir{r=96}

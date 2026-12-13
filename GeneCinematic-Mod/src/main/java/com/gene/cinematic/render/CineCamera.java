@@ -159,7 +159,7 @@ public final class CineCamera {
         if (setPosition != null || positionField != null) {
             setPos(cam, pos);
             // 镜头离开玩家头部后把 Camera 标成「第三人称」，原版才会画出玩家自己的身体
-            if (pos.distanceToSqr(eye) > 2.25) setDetached(cam, true);
+            if (pos.distanceToSqr(eye) > 2.25 && com.gene.cinematic.config.GcConfig.cameraShowSelf()) setDetached(cam, true);
         }
 
         float yaw = e.getYaw() + Mth.wrapDegrees(fs.camYaw - e.getYaw()) * (float) w;

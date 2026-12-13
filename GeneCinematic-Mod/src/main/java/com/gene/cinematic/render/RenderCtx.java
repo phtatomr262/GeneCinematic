@@ -250,23 +250,10 @@ public final class RenderCtx {
         for (Blend blend : order) {
             for (Map.Entry<Key, Buf> e : batches.entrySet()) {
                 if (e.getKey().blend() != blend || e.getValue().n == 0) continue;
-                switch (blend) {
-                    case SOLID -> {
-                        RenderSystem.disableBlend();
-                        RenderSystem.depthMask(true);
-                    }
-                    case ALPHA -> {
-                        RenderSystem.enableBlend();
-                        RenderSystem.defaultBlendFunc();
-                        RenderSystem.depthMask(false);
-                    }
-                    case ADD -> {
-                        RenderSystem.enableBlend();
-                        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-                        RenderSystem.depthMask(false);
-                    }
-                }
+                RenderSystem.setShader(Shaders::fx);
                 RenderSystem.setShaderTexture(0, e.getKey().tex());
+                // 混合、深度、贴图、着色器颜色全部强制重设（别的 MOD 改了状态却没更新原版缓存时，效果会变成没有透明度的实色）
+                GlSanity.force(blend, net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(e.getKey().tex()).getId());
                 Buf b = e.getValue();
                 BufferBuilder bb = Tesselator.getInstance().getBuilder();
                 bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);

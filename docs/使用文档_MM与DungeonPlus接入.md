@@ -1,5 +1,7 @@
 # 使用文档：MM 和 DungeonPlus 怎么接入 GeneCinematic
 
+> **2026-12-13 起 MOD 必装。** `server-config/` 里已经删掉所有给没装 MOD 的人准备的保底：MM 粒子、控制器逆流红线和落石实体、原版标题、ArcartX 全景镜头。插件的 `particle-filter-radius` 和 `hide-mobs-for-mod-players` 也默认关掉了。没装 MOD 的人进副本只能听到声音、看到 ArcartX 模型，看不到特效。下文提到「保底」「gcineall」「gcineinstalled false」的写法仍然可用，只是废弃地已经不用了。
+
 ## 0. 先说清楚：插件注册了什么、没做什么
 
 GeneCinematicBridge 往 MythicMobs 里**只注册了 1 个机制和 2 个条件**：
@@ -150,6 +152,7 @@ scenes:
 | E 难度 BOSS 一开始就醒了 | `wasteground_con_9` 还是旧的（所有难度都立刻 `克雷瑟斯唤醒`），换成第 1 节的版本 |
 | 装了 MOD 还看到红色粒子线 | 粒子拦截没生效：看后台有没有「粒子拦截初始化失败」；或者 `particle-filter-radius` 是 0 |
 | 跳过后字幕还在播 / 120 秒又开打一次 | `on-skip-commands` 没执行成功，控制台手动执行一次那条命令看报错 |
-| 演出到第 19 秒左右画面变黑 | MOD 1.0.2 及之前的全屏扭曲（热浪）造成的。1.0.3 已经去掉全屏后处理，换成 `gene_cinematic-1.0.3.jar` 即可 |
+| 演出到第 19 秒左右画面变黑 | MOD 1.0.2 及之前的全屏扭曲（热浪）造成的。1.0.3 已经去掉全屏后处理，换成 `gene_cinematic-1.0.4.jar` 即可 |
+| 演出镜头期间特效没有透明度、整片红色 | 1.0.4 起每批效果绘制前都会强制重设 OpenGL 状态，Aperture 泛光接入也改为默认关闭。还有问题时依次试 `/gcinec camera self off`（镜头期间不画自己的身体）、`/gcinec camera off`，把哪一步之后恢复正常告诉开发 |
 | 不想被接管镜头 / 晕镜头 | MOD 设置里关掉「演出镜头」，或输入 `/gcinec camera off`，特效照常 |
 | 日志「客户端没有场景 xxx」 | 资源包里缺 JSON 或 JSON 写错，`/gcinec list` 看错误，这名玩家会自动走保底 |
