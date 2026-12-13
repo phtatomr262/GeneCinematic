@@ -107,6 +107,14 @@ public final class GcCommands {
                                     msg("§7演出镜头期间不画自己的身体");
                                     return 1;
                                 }))))
+                .then(Commands.literal("render")
+                        .then(Commands.literal("particle").executes(c -> renderPath(com.gene.cinematic.config.RenderPath.PARTICLE)))
+                        .then(Commands.literal("vanilla").executes(c -> renderPath(com.gene.cinematic.config.RenderPath.VANILLA)))
+                        .then(Commands.literal("own").executes(c -> renderPath(com.gene.cinematic.config.RenderPath.OWN)))
+                        .then(Commands.literal("stage")
+                                .then(Commands.literal("particles").executes(c -> renderStage(com.gene.cinematic.config.RenderStage.PARTICLES)))
+                                .then(Commands.literal("weather").executes(c -> renderStage(com.gene.cinematic.config.RenderStage.WEATHER)))
+                                .then(Commands.literal("level").executes(c -> renderStage(com.gene.cinematic.config.RenderStage.LEVEL)))))
                 .then(Commands.literal("gldump").executes(c -> {
                     com.gene.cinematic.render.GlSanity.requestDump();
                     msg("§7下一帧把特效绘制时的 OpenGL 状态写进 latest.log（搜索 [GeneCinematic] GL），出现纯红色的时候执行");
@@ -155,5 +163,19 @@ public final class GcCommands {
     private static void msg(String s) {
         var p = Minecraft.getInstance().player;
         if (p != null) p.displayClientMessage(Component.literal(s), false);
+    }
+
+    private static int renderPath(com.gene.cinematic.config.RenderPath v) {
+        com.gene.cinematic.config.GcConfig.setRenderPath(v);
+        com.gene.cinematic.config.GcConfig.save();
+        msg("§a特效绘制方式：" + v.label + "（立即生效）");
+        return 1;
+    }
+
+    private static int renderStage(com.gene.cinematic.config.RenderStage v) {
+        com.gene.cinematic.config.GcConfig.setRenderStage(v);
+        com.gene.cinematic.config.GcConfig.save();
+        msg("§a特效绘制阶段：" + v.label + "（立即生效）");
+        return 1;
     }
 }

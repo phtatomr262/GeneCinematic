@@ -169,7 +169,9 @@
 | `/gcinec skip` | 本地跳过 |
 | `/gcinec reload` | 重载场景 JSON 并显示错误 |
 | `/gcinec camera on\|off` | 演出镜头开关（关掉后保持自己的视角，特效照常） |
-| `/gcinec camera self on\|off` | 演出镜头期间是否画出自己的身体（第三人称）。效果渲染异常时关掉试试 |
+| `/gcinec camera self on\|off` | 演出镜头期间是否画出自己的身体（默认关） |
+| `/gcinec render particle\|vanilla\|own` | 特效用哪个着色器画：原版粒子着色器（默认）/ 原版 position_tex_color / 自带 gcine_fx，立即生效 |
+| `/gcinec render stage particles\|weather\|level` | 特效在哪个阶段画：原版粒子之后（默认）/ 天气之后 / 整个世界画完之后，立即生效 |
 | `/gcinec gldump` | 把下一帧画特效时真实的 OpenGL 状态（混合、着色器、贴图、帧缓冲）写进 latest.log，排查渲染异常用 |
 | `/gcinec debug` | 左上角显示场景 / 当前刻 / 效果数，世界里标出锚点（黄）和命名点（蓝） |
 | `/gcinec list` | 已加载的场景和 JSON 错误 |

@@ -53,13 +53,13 @@ public final class GlSanity {
         int sampler0 = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING);
         GL13.glActiveTexture(active);
         com.gene.cinematic.GeneCinematic.LOG.info(
-                "[GeneCinematic] GL {} | blend={} blend0={} src={} dst={} srcA={} dstA={} eq={} | program={} fx={} | activeTex={} tex0={} (应为 {}) sampler0={} | colorMask={} depthTest={} depthMask={} cull={} | drawFbo={} drawBuf0={} drawBuf1={} | shaderColor={}",
+                "[GeneCinematic] GL {} | blend={} blend0={} src={} dst={} srcA={} dstA={} eq={} | program={} 应为={} | activeTex={} tex0={} (应为 {}) sampler0={} | colorMask={} depthTest={} depthMask={} cull={} | drawFbo={} drawBuf0={} drawBuf1={} | shaderColor={}",
                 where,
                 GL11.glIsEnabled(GL11.GL_BLEND), org.lwjgl.opengl.GL30.glIsEnabledi(GL11.GL_BLEND, 0),
                 GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB), GL11.glGetInteger(GL14.GL_BLEND_DST_RGB),
                 GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA), GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA),
                 GL11.glGetInteger(GL20.GL_BLEND_EQUATION_RGB),
-                GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM), Shaders.fx().getId(),
+                GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM), RenderSystem.getShader() == null ? -1 : RenderSystem.getShader().getId(),
                 active - GL13.GL_TEXTURE0, tex0, expectedTex, sampler0,
                 java.util.Arrays.toString(mask), GL11.glIsEnabled(GL11.GL_DEPTH_TEST), GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK), GL11.glIsEnabled(GL11.GL_CULL_FACE),
                 GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING), GL11.glGetInteger(GL20.GL_DRAW_BUFFER0), GL11.glGetInteger(GL20.GL_DRAW_BUFFER0 + 1),

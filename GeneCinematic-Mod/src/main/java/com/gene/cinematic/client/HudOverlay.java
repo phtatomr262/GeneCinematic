@@ -54,6 +54,7 @@ public final class HudOverlay {
     private static void renderDebug(GuiGraphics g, Font font, float partial) {
         int y = 4;
         g.drawString(font, "§6[GeneCinematic] §f画质 " + Quality.effective().label + (Quality.shaderPackActive() ? " §e(光影)" : "")
+                + " §7绘制 §f" + com.gene.cinematic.config.GcConfig.renderPath().label + " §7/ §f" + com.gene.cinematic.config.GcConfig.renderStage().label
                 + (com.gene.cinematic.render.CineCamera.active() ? " §d演出镜头中" : "")
                 + " §7粒子 " + PixelParticles.count() + " 效果 " + SceneManager.get().effectCount(), 4, y, 0xFFFFFFFF, true);
         y += 10;

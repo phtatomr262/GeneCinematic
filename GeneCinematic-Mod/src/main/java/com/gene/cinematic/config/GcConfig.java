@@ -14,6 +14,8 @@ public final class GcConfig {
     private static final ForgeConfigSpec.IntValue SKIP_HOLD_TICKS;
     private static final ForgeConfigSpec.BooleanValue CINE_CAMERA;
     private static final ForgeConfigSpec.BooleanValue CAMERA_SELF;
+    private static final ForgeConfigSpec.EnumValue<RenderPath> RENDER_PATH;
+    private static final ForgeConfigSpec.EnumValue<RenderStage> RENDER_STAGE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -24,7 +26,9 @@ public final class GcConfig {
         FLASH_STRENGTH = b.comment("闪光强度 0~100（光敏保护，0 = 不闪）").defineInRange("flashStrength", 100, 0, 100);
         SKIP_HOLD_TICKS = b.comment("跳过键需要长按多少刻（20 刻 = 1 秒）").defineInRange("skipHoldTicks", 20, 5, 100);
         CINE_CAMERA = b.comment("演出镜头：演出期间由 MOD 接管镜头（一镜到底）。关闭后保持自己的第一人称视角，特效照常").define("cinematicCamera", true);
-        CAMERA_SELF = b.comment("演出镜头期间画出自己的身体（第三人称）。效果渲染异常时可以关掉试试").define("cameraShowSelf", true);
+        CAMERA_SELF = b.comment("演出镜头期间画出自己的身体（第三人称）。默认关闭：画自己的身体会经过其他 MOD 的玩家渲染，可能干扰特效").define("cameraShowSelfV2", false);
+        RENDER_PATH = b.comment("世界内效果的绘制方式：PARTICLE 原版粒子着色器（默认，渲染 MOD 兼容最好）/ VANILLA 原版 position_tex_color / OWN 自带着色器").defineEnum("renderPath", RenderPath.PARTICLE);
+        RENDER_STAGE = b.comment("世界内效果在哪个阶段画：PARTICLES 原版粒子之后（默认）/ WEATHER 天气之后 / LEVEL 整个世界画完之后").defineEnum("renderStage", RenderStage.PARTICLES);
         b.pop();
         SPEC = b.build();
     }
@@ -39,7 +43,11 @@ public final class GcConfig {
     public static float flashStrength() { return loaded() ? FLASH_STRENGTH.get() / 100f : 1f; }
     public static int skipHoldTicks() { return loaded() ? SKIP_HOLD_TICKS.get() : 20; }
     public static boolean cinematicCamera() { return !loaded() || CINE_CAMERA.get(); }
-    public static boolean cameraShowSelf() { return !loaded() || CAMERA_SELF.get(); }
+    public static boolean cameraShowSelf() { return loaded() && CAMERA_SELF.get(); }
+    public static RenderPath renderPath() { return loaded() ? RENDER_PATH.get() : RenderPath.PARTICLE; }
+    public static RenderStage renderStage() { return loaded() ? RENDER_STAGE.get() : RenderStage.PARTICLES; }
+    public static void setRenderPath(RenderPath v) { RENDER_PATH.set(v); }
+    public static void setRenderStage(RenderStage v) { RENDER_STAGE.set(v); }
     public static void setCameraShowSelf(boolean v) { CAMERA_SELF.set(v); }
 
     public static void setCinematicCamera(boolean v) { CINE_CAMERA.set(v); }

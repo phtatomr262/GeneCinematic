@@ -122,8 +122,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-        if (!GcConfig.enabled()) return;
+        if (!GcConfig.enabled() || e.getStage() != GcConfig.renderStage().stage) return;
         Matrix4f pose = e.getPoseStack().last().pose();
         Projector.capture(pose, e.getProjectionMatrix(), e.getCamera().getPosition());
         if (SceneManager.get().scenes().isEmpty() && PixelParticles.count() == 0 && !HudOverlay.debug) return;

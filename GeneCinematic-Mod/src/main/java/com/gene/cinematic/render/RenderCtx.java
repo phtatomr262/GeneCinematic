@@ -238,13 +238,30 @@ public final class RenderCtx {
     }
 
     private void drawPasses(Blend[] order) {
-        RenderSystem.setShader(Shaders::fx);
+        com.gene.cinematic.config.RenderPath path = com.gene.cinematic.config.GcConfig.renderPath();
+        boolean particle = path == com.gene.cinematic.config.RenderPath.PARTICLE;
+        java.util.function.Supplier<net.minecraft.client.renderer.ShaderInstance> shader = switch (path) {
+            case PARTICLE -> net.minecraft.client.renderer.GameRenderer::getParticleShader;
+            case VANILLA -> net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader;
+            case OWN -> Shaders::fx;
+        };
+        net.minecraft.client.renderer.LightTexture light = net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture();
+        // 原版粒子着色器要光照贴图（2 号纹理）：我们统一用满亮度（15,15），效果不受明暗影响
+        if (particle) light.turnOnLightLayer();
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
+        try {
+            drawBatches(order, shader, particle);
+        } finally {
+            if (particle) light.turnOffLightLayer();
+        }
+    }
+
+    private void drawBatches(Blend[] order, java.util.function.Supplier<net.minecraft.client.renderer.ShaderInstance> shader, boolean particle) {
         for (Blend blend : order) {
             for (Map.Entry<Key, Buf> e : batches.entrySet()) {
                 if (e.getKey().blend() != blend || e.getValue().n == 0) continue;
-                RenderSystem.setShader(Shaders::fx);
+                RenderSystem.setShader(shader);
                 RenderSystem.setShaderTexture(0, e.getKey().tex());
                 // 混合、深度、贴图、着色器颜色全部强制重设（别的 MOD 改了状态却没更新原版缓存时，效果会变成没有透明度的实色）
                 int texId = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(e.getKey().tex()).getId();
@@ -253,10 +270,18 @@ public final class RenderCtx {
                 GlSanity.dump("绘制前（重设后）" + blend + " " + e.getKey().tex(), texId);
                 Buf b = e.getValue();
                 BufferBuilder bb = Tesselator.getInstance().getBuilder();
-                bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 float[] d = b.d;
-                for (int i = 0; i < b.n; i += 9) {
-                    bb.vertex(pose, d[i], d[i + 1], d[i + 2]).uv(d[i + 3], d[i + 4]).color(d[i + 5], d[i + 6], d[i + 7], d[i + 8]).endVertex();
+                if (particle) {
+                    // 原版粒子格式：位置、贴图坐标、颜色、光照（0xF000F0 = 满亮度）
+                    bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                    for (int i = 0; i < b.n; i += 9) {
+                        bb.vertex(pose, d[i], d[i + 1], d[i + 2]).uv(d[i + 3], d[i + 4]).color(d[i + 5], d[i + 6], d[i + 7], d[i + 8]).uv2(0xF000F0).endVertex();
+                    }
+                } else {
+                    bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                    for (int i = 0; i < b.n; i += 9) {
+                        bb.vertex(pose, d[i], d[i + 1], d[i + 2]).uv(d[i + 3], d[i + 4]).color(d[i + 5], d[i + 6], d[i + 7], d[i + 8]).endVertex();
+                    }
                 }
                 BufferUploader.drawWithShader(bb.end());
             }
