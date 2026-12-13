@@ -107,19 +107,11 @@ public final class GcCommands {
                                     msg("§7演出镜头期间不画自己的身体");
                                     return 1;
                                 }))))
-                .then(Commands.literal("bloom")
-                        .then(Commands.literal("on").executes(c -> {
-                            com.gene.cinematic.config.GcConfig.setApertureBloom(true);
-                            com.gene.cinematic.config.GcConfig.save();
-                            msg("§aAperture 泛光接入已开启（实验性）");
-                            return 1;
-                        }))
-                        .then(Commands.literal("off").executes(c -> {
-                            com.gene.cinematic.config.GcConfig.setApertureBloom(false);
-                            com.gene.cinematic.config.GcConfig.save();
-                            msg("§7Aperture 泛光接入已关闭");
-                            return 1;
-                        })))
+                .then(Commands.literal("gldump").executes(c -> {
+                    com.gene.cinematic.render.GlSanity.requestDump();
+                    msg("§7下一帧把特效绘制时的 OpenGL 状态写进 latest.log（搜索 [GeneCinematic] GL），出现纯红色的时候执行");
+                    return 1;
+                }))
                 .then(Commands.literal("debug").executes(c -> {
                     HudOverlay.debug = !HudOverlay.debug;
                     msg("§7调试显示 " + (HudOverlay.debug ? "§a开" : "§c关"));

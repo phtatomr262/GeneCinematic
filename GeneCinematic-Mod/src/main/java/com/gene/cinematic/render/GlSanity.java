@@ -21,6 +21,51 @@ import org.lwjgl.opengl.GL33;
 public final class GlSanity {
     private GlSanity() {}
 
+    // ------------------------------------------------------------------ 诊断：/gcinec gldump
+
+    private static boolean dumpRequested, dumping;
+
+    public static void requestDump() {
+        dumpRequested = true;
+    }
+
+    public static void dumpDone() {
+        if (dumping) {
+            dumping = false;
+            com.gene.cinematic.GeneCinematic.LOG.info("[GeneCinematic] GL ===== 本帧结束 =====");
+        }
+        if (dumpRequested) {
+            dumpRequested = false;
+            dumping = true; // 下一次 flush 开始记录（保证记录的是完整的一帧）
+        }
+    }
+
+    /** 把当前真实的 OpenGL 状态写进日志（只在 /gcinec gldump 之后的一帧里写）。 */
+    public static void dump(String where, int expectedTex) {
+        if (!dumping) return;
+        int[] mask = new int[4];
+        java.nio.ByteBuffer cm = org.lwjgl.BufferUtils.createByteBuffer(16);
+        GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, cm);
+        for (int i = 0; i < 4; i++) mask[i] = cm.get(i);
+        int active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        int tex0 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int sampler0 = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING);
+        GL13.glActiveTexture(active);
+        com.gene.cinematic.GeneCinematic.LOG.info(
+                "[GeneCinematic] GL {} | blend={} blend0={} src={} dst={} srcA={} dstA={} eq={} | program={} fx={} | activeTex={} tex0={} (应为 {}) sampler0={} | colorMask={} depthTest={} depthMask={} cull={} | drawFbo={} drawBuf0={} drawBuf1={} | shaderColor={}",
+                where,
+                GL11.glIsEnabled(GL11.GL_BLEND), org.lwjgl.opengl.GL30.glIsEnabledi(GL11.GL_BLEND, 0),
+                GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB), GL11.glGetInteger(GL14.GL_BLEND_DST_RGB),
+                GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA), GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA),
+                GL11.glGetInteger(GL20.GL_BLEND_EQUATION_RGB),
+                GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM), Shaders.fx().getId(),
+                active - GL13.GL_TEXTURE0, tex0, expectedTex, sampler0,
+                java.util.Arrays.toString(mask), GL11.glIsEnabled(GL11.GL_DEPTH_TEST), GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK), GL11.glIsEnabled(GL11.GL_CULL_FACE),
+                GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING), GL11.glGetInteger(GL20.GL_DRAW_BUFFER0), GL11.glGetInteger(GL20.GL_DRAW_BUFFER0 + 1),
+                java.util.Arrays.toString(RenderSystem.getShaderColor()));
+    }
+
     /** 每批效果绘制前调用。 */
     public static void force(Blend blend, int textureId) {
         // 顶点数组：让 BufferUploader 下次一定重新绑定自己的 VAO
@@ -35,10 +80,11 @@ public final class GlSanity {
             GlStateManager._disableBlend();
             GlStateManager._enableBlend();
             GlStateManager._blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+            // 只混合颜色，不改画面的 alpha 通道（有的渲染 MOD 会把主画面的 alpha 当别的用途）
             if (blend == Blend.ADD) {
-                GlStateManager._blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO);
+                GlStateManager._blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
             } else {
-                GlStateManager._blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                GlStateManager._blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
             }
         }
         GL14.glBlendEquation(GL14.GL_FUNC_ADD);

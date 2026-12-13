@@ -14,7 +14,6 @@ public final class GcConfig {
     private static final ForgeConfigSpec.IntValue SKIP_HOLD_TICKS;
     private static final ForgeConfigSpec.BooleanValue CINE_CAMERA;
     private static final ForgeConfigSpec.BooleanValue CAMERA_SELF;
-    private static final ForgeConfigSpec.BooleanValue APERTURE_BLOOM;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -26,7 +25,6 @@ public final class GcConfig {
         SKIP_HOLD_TICKS = b.comment("跳过键需要长按多少刻（20 刻 = 1 秒）").defineInRange("skipHoldTicks", 20, 5, 100);
         CINE_CAMERA = b.comment("演出镜头：演出期间由 MOD 接管镜头（一镜到底）。关闭后保持自己的第一人称视角，特效照常").define("cinematicCamera", true);
         CAMERA_SELF = b.comment("演出镜头期间画出自己的身体（第三人称）。效果渲染异常时可以关掉试试").define("cameraShowSelf", true);
-        APERTURE_BLOOM = b.comment("装了 Aperture 时，光束、火花等发光效果额外接入 Aperture 的泛光（实验性，默认关闭；发光变成整片实色时关掉）").define("apertureBloomV2", false);
         b.pop();
         SPEC = b.build();
     }
@@ -41,10 +39,9 @@ public final class GcConfig {
     public static float flashStrength() { return loaded() ? FLASH_STRENGTH.get() / 100f : 1f; }
     public static int skipHoldTicks() { return loaded() ? SKIP_HOLD_TICKS.get() : 20; }
     public static boolean cinematicCamera() { return !loaded() || CINE_CAMERA.get(); }
-    public static boolean apertureBloom() { return loaded() && APERTURE_BLOOM.get(); }
     public static boolean cameraShowSelf() { return !loaded() || CAMERA_SELF.get(); }
     public static void setCameraShowSelf(boolean v) { CAMERA_SELF.set(v); }
-    public static void setApertureBloom(boolean v) { APERTURE_BLOOM.set(v); }
+
     public static void setCinematicCamera(boolean v) { CINE_CAMERA.set(v); }
 
     public static void setEnabled(boolean v) { ENABLED.set(v); }

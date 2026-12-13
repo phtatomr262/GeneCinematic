@@ -217,23 +217,17 @@ public final class RenderCtx {
     // ------------------------------------------------------------------ 输出
 
     public void flush() {
-        boolean any = false, anyAdd = false;
-        for (Map.Entry<Key, Buf> e : batches.entrySet()) {
-            any |= e.getValue().n > 0;
-            anyAdd |= e.getValue().n > 0 && e.getKey().blend() == Blend.ADD;
-        }
+        boolean any = false;
+        for (Map.Entry<Key, Buf> e : batches.entrySet()) any |= e.getValue().n > 0;
         if (!any) return;
         // Aperture 等会给主帧缓冲挂额外的颜色附件：只写颜色附件 0，画完原样恢复
         GlBuffers.Saved saved = GlBuffers.save();
         try {
             GlBuffers.onlyColor0();
+            // 1.0.5 起不再把发光效果送进 Aperture 的泛光缓冲（会让光束、火星时不时变成整片纯红色）
             drawPasses(Blend.values());
-            // 接入 Aperture 的泛光：发光（叠加）部分再画一遍进它的发光缓冲
-            if (anyAdd && com.gene.cinematic.config.GcConfig.apertureBloom() && com.gene.cinematic.config.Quality.bloom()
-                    && com.gene.cinematic.compat.ApertureCompat.present()) {
-                com.gene.cinematic.compat.ApertureCompat.emission(() -> drawPasses(new Blend[]{Blend.ADD}));
-            }
         } finally {
+            GlSanity.dumpDone();
             for (Buf b : batches.values()) b.n = 0;
             RenderSystem.depthMask(true);
             RenderSystem.defaultBlendFunc();
@@ -253,7 +247,10 @@ public final class RenderCtx {
                 RenderSystem.setShader(Shaders::fx);
                 RenderSystem.setShaderTexture(0, e.getKey().tex());
                 // 混合、深度、贴图、着色器颜色全部强制重设（别的 MOD 改了状态却没更新原版缓存时，效果会变成没有透明度的实色）
-                GlSanity.force(blend, net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(e.getKey().tex()).getId());
+                int texId = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(e.getKey().tex()).getId();
+                GlSanity.dump("绘制前（重设前）" + blend + " " + e.getKey().tex(), texId);
+                GlSanity.force(blend, texId);
+                GlSanity.dump("绘制前（重设后）" + blend + " " + e.getKey().tex(), texId);
                 Buf b = e.getValue();
                 BufferBuilder bb = Tesselator.getInstance().getBuilder();
                 bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);

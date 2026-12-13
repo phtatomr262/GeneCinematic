@@ -55,7 +55,6 @@ public final class HudOverlay {
         int y = 4;
         g.drawString(font, "§6[GeneCinematic] §f画质 " + Quality.effective().label + (Quality.shaderPackActive() ? " §e(光影)" : "")
                 + (com.gene.cinematic.render.CineCamera.active() ? " §d演出镜头中" : "")
-                + (com.gene.cinematic.compat.ApertureCompat.present() ? " §bAperture" + (com.gene.cinematic.config.GcConfig.apertureBloom() ? "(泛光)" : "") : "")
                 + " §7粒子 " + PixelParticles.count() + " 效果 " + SceneManager.get().effectCount(), 4, y, 0xFFFFFFFF, true);
         y += 10;
         for (Map.Entry<String, SceneInstance> e : SceneManager.get().scenes().entrySet()) {

@@ -33,7 +33,7 @@ GeneCinematic/
 3. 用 `server-config/DungeonPlus/` 下的三个文件覆盖（或按 `[GCINE]` 合并）：E 难度刷出演出导演和轰炸器、第 120 秒开打、跳过、结束清理。详细见 **docs/使用文档_MM与DungeonPlus接入.md**。
 4. 按需改 `plugins/GeneCinematicBridge/config.yml`（跳过规则、跳过后执行的命令、粒子拦截半径）。
 
-**客户端**：`gene_cinematic-1.0.4.jar` 放进整合包 `mods/`。纯客户端 MOD，服务器不用装；进没有桥接插件的服务器也不会报错。
+**客户端**：`gene_cinematic-1.0.5.jar` 放进整合包 `mods/`。纯客户端 MOD，服务器不用装；进没有桥接插件的服务器也不会报错。
 
 ## 和 ArcartX 的兼容（2.16.1953 及之后版本）
 

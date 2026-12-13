@@ -18,7 +18,7 @@
 5. 打开 https://github.com/phtatomr262/GeneCinematic/actions ，等待 **Build GeneCinematic** 完成。插件约 1~2 分钟；MOD 第一次要下载 Minecraft 和 Forge，约 5~10 分钟，之后有缓存会快很多。
 6. 在运行记录底部 **Artifacts** 下载：
    - `GeneCinematicBridge-plugin` → `GeneCinematicBridge-1_0_1.jar`，放进服务器 `plugins/`
-   - `GeneCinematic-mod` → `gene_cinematic-1.0.4.jar`，放进客户端 `mods/`
+   - `GeneCinematic-mod` → `gene_cinematic-1.0.5.jar`，放进客户端 `mods/`
    - `GeneCinematic-server-config` → MM / DungeonPlus 的改动文件
 
 仓库里不需要放任何别的 jar：

@@ -170,7 +170,7 @@
 | `/gcinec reload` | 重载场景 JSON 并显示错误 |
 | `/gcinec camera on\|off` | 演出镜头开关（关掉后保持自己的视角，特效照常） |
 | `/gcinec camera self on\|off` | 演出镜头期间是否画出自己的身体（第三人称）。效果渲染异常时关掉试试 |
-| `/gcinec bloom on\|off` | 发光效果接入 Aperture 泛光（实验性，默认关闭） |
+| `/gcinec gldump` | 把下一帧画特效时真实的 OpenGL 状态（混合、着色器、贴图、帧缓冲）写进 latest.log，排查渲染异常用 |
 | `/gcinec debug` | 左上角显示场景 / 当前刻 / 效果数，世界里标出锚点（黄）和命名点（蓝） |
 | `/gcinec list` | 已加载的场景和 JSON 错误 |
 
