@@ -1,0 +1,378 @@
+# =====================================================================
+# 废弃地 · 第一章终章  脚本组
+# 【GCINE 2026-12-13】接入 GeneCinematic 场景演绎，改动处标了 [GCINE]（con_9 拆分、开打、轰炸、跳过、结束清理）
+#
+# 【剧情只在 E 难度播放】开局把难度写进地牢数据「剧情模式」（E=1，其他=0），
+#  之后所有剧情任务都用 $data-condition 判断后再启动。
+#  这样每段剧情只启动一次，不会因为 ~@ALL 按队伍人数重复执行。
+#
+# 【外部调用，组名不要改】
+#  对话插件（仍用原来的 NPC 对话）调用：
+#   wasteground_con_3  ← ？？？/阿克塞尔（E 难度对话后）
+#   wasteground_con_5  ← 缪斯
+#  GeneDungeonKit 机关（option.yml 开局逐行摆放的 type=hack 机关，按 F 读条完成后）调用：
+#   wasteground_test          ← crane_panel  控制板（吊车）
+#   wasteground_valve_off     ← gas_valve    毒气阀门
+#   wasteground_beam_off_1~4  ← beam_ctrl_1~4 光束控制器
+#     关第 1 个 → wasteground_con_8；关满 4 个 → wasteground_con_9（Boss 苏醒，所有难度都会走）
+#
+# 【目标写法，按 DungeonPlus 1.4.6 源码核对过】
+#   $script{script=xxx} @player            → 全队每人各执行一遍整组（会重复刷 NPC、重复启动剧情）
+#   $script{script=xxx;leader=true} @player → 只由队长执行一遍（本配置统一用这个）
+#   $command{...} @dungeon                  → 一律用控制台执行一次（ArcartX 的 a waypoint / ar model 会报错）
+#   $command{...;console=false} @player     → 全队每人以自己身份执行一次（导航、方块动画用这个）
+# =====================================================================
+
+# ---------------- 开局 ----------------
+# [新增] 由 task/init 在开局 1 秒后调用
+wasteground_start:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con1;operation=start;mode=timing;async=true} @dungeon
+      - $npc{type=a;id=阿克塞尔;name=？？？;operation=spawn;location=42,75,-146;yaw=0.0;pitch=0.0} @dungeon
+
+# ---------------- 剧情任务（原有组，现在只在 E 难度启动） ----------------
+wasteground_con_1:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con1;operation=start;mode=timing;async=true} @dungeon
+wasteground_con_2:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con2;operation=start;mode=timing;async=true} @dungeon
+
+# [外部调用] E 难度：和 ？？？ 对话后调用；N/H：打倒压路机后由 wasteground_after_roller 自动调用
+wasteground_con_3:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $monstergroup{group=空地;repeat=false;delay=1} @dungeon
+      # [修复] 原来写成 "ame=con3"（少了 n），con3 剧情从来没播过；现在改由 wasteground_story_con3 按难度启动
+      - $script{script=wasteground_story_con3;leader=true} @player
+      - $obstacle{group=峡谷空气墙;repeat=true;operation=delete} @dungeon
+      # [修复] ArcartX 的 a waypoint 必须由玩家执行：@dungeon 会用控制台执行并报 ClassCastException，改回 @player（全队每人执行一次），death-player=true 让阵亡队友也收到导航
+      - $command{text=a waypoint add 守护 寻找并摧毁3个能源水晶 waypoint -40 78 -155,a waypoint delete 缪斯;console=false;death-player=true} @player
+      - $gdk-task-add{id=ch1;name=摧毁能源水晶;detail=摧毁 3 个能源水晶} @dungeon
+wasteground_story_con3:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con3;operation=start;mode=timing;async=true} @dungeon
+
+wasteground_con_4:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con4;operation=start;mode=timing;async=true} @dungeon
+
+# [外部调用] 和缪斯对话后
+wasteground_con_5:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $script{script=wasteground_story_con5;leader=true} @player
+      # [修复] ArcartX 的 a waypoint 必须由玩家执行：@dungeon 会用控制台执行并报 ClassCastException，改回 @player（全队每人执行一次），death-player=true 让阵亡队友也收到导航
+      - $command{text=a waypoint delete 缪斯,a waypoint add 废水沟 前往废水沟 waypoint -253 70 -184;console=false;death-player=true} @player
+      - $gdk-task-add{id=ch1;name=前往废水沟;detail=前往废水沟} @dungeon
+wasteground_story_con5:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con5;operation=start;mode=timing;async=true} @dungeon
+
+wasteground_con_6:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con6;operation=start;mode=timing;async=true} @dungeon
+wasteground_con_7:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con7;operation=start;mode=timing;async=true} @dungeon
+
+# 关闭第 1 个光束控制器（由 wasteground_beam_first 调用）
+wasteground_con_8:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con8;operation=start;mode=timing;async=true} @dungeon
+
+# 关满 4 个光束控制器 → 克雷瑟斯苏醒（由 wasteground_beam_last 调用，所有难度都会走）
+# [GCINE] 拆成两条路：
+#   E 难度：启动 con9 字幕 + 刷出 MM 演出导演。导演按时间轴演出，第 112 秒自己执行 克雷瑟斯唤醒；
+#           con9 第 120 秒（或全员跳过时）调用 wasteground_boss_awake 开打。
+#   N/H：和原来一样，立刻唤醒、立刻开打。
+wasteground_con_9:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $script{script=wasteground_story_con9;leader=true} @player
+      - $script{script=wasteground_awake_now;leader=true} @player
+# [GCINE] E 难度：字幕 + 演出导演（导演 120 秒后自己移除，所有特效由它按时间轴执行）
+wasteground_story_con9:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con9;operation=start;mode=timing;async=true} @dungeon
+      - $monstergroup{group=演出导演;repeat=false;delay=0} @dungeon
+      - $gdk-task-add{id=ch1;name=克雷瑟斯正在苏醒;detail=长按 Enter 可跳过演出（需要全员同意）} @dungeon
+# [GCINE] N/H：没有演出，立刻唤醒并开打（原来 con_9 里的逻辑）
+wasteground_awake_now:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=<=0} @system"
+      true:
+      - MythicMobsCast player name 克雷瑟斯唤醒 ~@ALL
+      - $script{script=wasteground_boss_awake;leader=true} @player
+# [GCINE] 开打（原来 con_9 里的标题、任务栏、场地光束都挪到这里）
+#   N/H：wasteground_awake_now 立刻调用
+#   E：con9 任务第 120 秒调用；全员跳过时由 wasteground_skip 调用
+wasteground_boss_awake:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $message{type=title;text=§c克雷瑟斯,§f躲开场地上的光束} @dungeon
+      - $gdk-task-add{id=ch1;name=击败克雷瑟斯;detail=击败克雷瑟斯;type=urgent} @dungeon
+      # [新增] Boss 场地光束：沿四个控制器围成的方形场地来回扫射。
+      #        高度 y=76 是按 Boss 刷新点 y=75 估的，如果光束穿墙或悬空，请按实际地面调整。
+      - $gene-kit{type=laser;id=wasteground_beam_1;mode=sweep;from=-402.5,76,-147.5;to=-368.5,76,-147.5;from2=-402.5,76,-181.5;to2=-368.5,76,-181.5;period=10s;damage=1;label=过载光束} @dungeon
+      - $script{script=wasteground_beam_hard;leader=true} @player
+      - $script{script=wasteground_bombard_start;leader=true} @player
+# [GCINE] E 难度：BOSS 战中的电磁炮轰炸。需求文档写的是 con10 最后一句台词之后（开打约 62 秒）；
+#         我拿到的配置里没有 con10，先按开打后 60 秒刷出轰炸器（delay 单位和你们其他 $monstergroup 一样）。
+#         如果你们已经有 con10，把这一行挪到 con10 的最后一句后面即可。
+wasteground_bombard_start:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $monstergroup{group=轰炸器;repeat=false;delay=60} @dungeon
+# [GCINE] 全员长按 Enter 跳过演出：GeneCinematicBridge 以控制台执行 dungeon script wasteground_skip <队长>
+#         （MM 那边的删导演、唤醒 BOSS 由插件同时执行的 MM 技能 废弃地演出_跳过 负责）
+wasteground_skip:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      # 停掉 con9：否则剩下的台词会继续播，第 120 秒还会再开打一次（写法以 DungeonPlus 实际支持的为准）
+      - $task{name=con9;operation=stop} @dungeon
+      - $script{script=wasteground_boss_awake;leader=true} @player
+# [新增] N/H 难度再加一道横向扫射的光束
+wasteground_beam_hard:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=<=0} @system"
+      true:
+      - $gene-kit{type=laser;id=wasteground_beam_2;mode=sweep;from=-402.5,76,-147.5;to=-402.5,76,-181.5;from2=-368.5,76,-147.5;to2=-368.5,76,-181.5;period=13s;damage=1;label=过载光束} @dungeon
+
+# ---------------- 流程节点（新增，替代原来写在 ~@ALL 里的难度分支） ----------------
+# [新增] 峡谷压路机被击倒后（monster.yml 调用）
+wasteground_after_roller:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - $task{name=con2;operation=start;mode=timing;async=true} @dungeon
+      - $command{text=a waypoint add 缪斯 和陌生人对话 waypoint 41.5 77 -146;console=false;death-player=true} @player
+      - $gdk-task-add{id=ch1;name=和陌生人对话;detail=与陌生人对话} @dungeon
+      false:
+      - $script{script=wasteground_con_3;leader=true} @player
+
+# [新增] 毒气门被击破后
+wasteground_after_gasdoor:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      # 先删掉峡谷里的「？？？」，再在毒气门后生成「缪斯」（同一个人，同一个 id）
+      - $npc{type=a;id=阿克塞尔;name=？？？;operation=delete;yaw=0.0;pitch=0.0} @dungeon
+      # [修复] 原写法 "a;id=阿克塞尔;..." 漏了 type=，NPC 可能根本没生成
+      - $npc{type=a;id=阿克塞尔;name=缪斯;operation=spawn;location=-145,62,-165;yaw=0.0;pitch=0.0} @dungeon
+      # [修复] 原导航坐标写成 -145,66,-165，逗号会被当成多条命令的分隔符，导航点是坏的
+      - $command{text=a waypoint add 缪斯 和缪斯对话 waypoint -145 66 -165,a waypoint delete 隧道,a waypoint delete 毒气门;console=false;death-player=true} @player
+      - $gdk-task-add{id=ch1;name=和缪斯对话;detail=与缪斯对话} @dungeon
+      false:
+      - $command{text=a waypoint add 废水沟 前往废水沟 waypoint -253 70 -184,a waypoint delete 隧道,a waypoint delete 毒气门;console=false;death-player=true} @player
+      - $gdk-task-add{id=ch1;name=前往废水沟;detail=前往废水沟} @dungeon
+      
+
+# [GDK 机关] 控制板 crane_panel 读条完成后调用（触发者 = 操作的玩家）
+# [改动] 控制板现在要打完 3 个能源水晶才会被解锁，正常流程走不到 false 分支；保留作为兜底提示。
+# [修复] 原来整段写在 ~@ALL 里：多人时开门动画、剧情 con4、艾米离场技能都会按人数重复。
+#        现在用条件判断，只执行一次；并加了「吊车已启动」标记，防止反复点击控制板重复触发。
+
+#启动吊车后
+wasteground_test:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=电池数;type=value;value=>=3} @system"
+        - "$data-condition{key=吊车已启动;type=value;value=<=0} @system"
+      true:
+      - $data{key=吊车已启动;type=value;operation=set;value=1} @dungeon
+      - $obstacle{group=集装箱;repeat=false;operation=delete} @dungeon
+      # 开门动画对每个队员各播一次（ArcartX 模型动画按玩家发送，原配置也是每人一次）
+      - $command{text=ar model testBlockAnimation -65 69 -170 shangsheng 1;console=false;death-player=true} @player
+      - $command{text=a waypoint delete 吊车,a waypoint add 工厂 前往工厂 waypoint -71 72 -170;console=false;death-player=true} @player
+      - $script{script=wasteground_con_4;leader=true} @player
+      - MythicMobsCast player name 艾米触发离场 ~@ALL
+      - $gdk-task-add{id=ch2;name=进入工厂;detail=进入工厂} @dungeon
+      - $gdk-task-delete{id=ch1} @dungeon
+      false:
+      - $message{type=text;text=§7需要先摧毁 3 个能源水晶} @self
+
+# ---------------- GeneDungeonKit 机关回调（新增） ----------------
+# [GDK 机关] 毒气阀门 gas_valve 读条完成后调用：停掉毒气、导航和任务栏切到毒气门
+wasteground_valve_off:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - profile data 第一章_阿克塞尔 to 阿克塞尔_再遇 ~@ALL
+      - $obstacle{group=毒气头颅;repeat=false;operation=delete} @dungeon
+      - $gdk-enable{target=wasteground_毒气门} @dungeon
+      - "$gene-kit{type=gdk-stop;target=wasteground_duQi;id=wasteground_duQi} @dungeon"
+      - $message{type=title;text=§a毒气阀门已关闭,§f击破毒气门} @dungeon
+      - $command{text=a waypoint delete 阀门,a waypoint add 毒气门 击破毒气门 waypoint -133.5 63 -168.5;console=false;death-player=true} @player
+      - $gdk-task-add{id=ch1;name=击破毒气门;detail=毒气已停止，击破毒气门} @dungeon
+# 毒气区扣血（interact/毒气.yml 每次进入区域时调用，@self = 进入的玩家）：阀门关掉后不再扣血
+wasteground_gas_damage:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=毒气已关闭;type=value;value=<=0} @system"
+      true:
+      - $command{text=effect give %player_name% instant_damage 20 2;console=true;death-player=false} @self
+
+# [GDK 机关] 光束控制器 beam_ctrl_1~4 读条完成后调用：计数 +1、删掉对应导航，再判断是不是第 1 个 / 第 4 个
+wasteground_beam_off_1:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $data{key=控制器关闭数;type=value;operation=add;value=1} @dungeon
+      - $command{text=a waypoint delete 控制器_1;console=false;death-player=true} @player
+      - $script{script=wasteground_beam_first;leader=true} @player
+      - $script{script=wasteground_beam_last;leader=true} @player
+wasteground_beam_off_2:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $data{key=控制器关闭数;type=value;operation=add;value=1} @dungeon
+      - $command{text=a waypoint delete 控制器_2;console=false;death-player=true} @player
+      - $script{script=wasteground_beam_first;leader=true} @player
+      - $script{script=wasteground_beam_last;leader=true} @player
+wasteground_beam_off_3:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $data{key=控制器关闭数;type=value;operation=add;value=1} @dungeon
+      - $command{text=a waypoint delete 控制器_3;console=false;death-player=true} @player
+      - $script{script=wasteground_beam_first;leader=true} @player
+      - $script{script=wasteground_beam_last;leader=true} @player
+wasteground_beam_off_4:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $data{key=控制器关闭数;type=value;operation=add;value=1} @dungeon
+      - $command{text=a waypoint delete 控制器_4;console=false;death-player=true} @player
+      - $script{script=wasteground_beam_first;leader=true} @player
+      - $script{script=wasteground_beam_last;leader=true} @player
+# 关掉的是第 1 个（计数正好 = 1）
+wasteground_beam_first:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=控制器关闭数;type=value;value=>=1} @system"
+        - "$data-condition{key=控制器关闭数;type=value;value=<=1} @system"
+      true:
+      - $script{script=wasteground_con_8;leader=true} @player
+# 4 个全部关掉（计数 >= 4）
+wasteground_beam_last:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=控制器关闭数;type=value;value=>=4} @system"
+      true:
+      - $script{script=wasteground_con_9;leader=true} @player
+
+# ---------------- 结局：击败克雷瑟斯后播放 CG（新增） ----------------
+# [新增] 克雷瑟斯被击败（monster.yml 的 boss 组调用）
+#        剧情从「爱丽丝：结束了......」开始由 CG 播放，副本里不再加台词。
+wasteground_ending:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $gene-kit{type=gdk-stop;target=wasteground_beam_1} @dungeon
+      - $gene-kit{type=gdk-stop;target=wasteground_beam_2} @dungeon
+      # [GCINE] 清掉轰炸器和演出残留（只清玩家 96 格内的，不影响别的副本实例）
+      - MythicMobsCast player name 废弃地演出_清理 ~@ALL
+      - $gdk-task-delete{id=ch1;repeat=true} @dungeon
+      - $command{text=a waypoint clear;console=false;death-player=true} @player
+      - $script{script=wasteground_ending_cg;leader=true} @player
+# E 难度播放结局 CG 后结算；N/H 直接结算（剧情只在 E 播放）
+# CG 界面名 wasteground_cg 需要你们在 ArcartX 里按这个名字建，写法与废弃工厂的 factory_cg 相同。
+# delay 是结算前的等待秒数，请改成 CG 的实际时长，避免 CG 没播完就被传送出副本。
+wasteground_ending_cg:
+  async: true
+  action-script:
+    - condition:
+        - "$data-condition{key=剧情模式;type=value;value=>=1} @system"
+      true:
+      - "command inline \"arcartx screen open wasteground_cg {{ player name }} \" as op ~@ALL"
+      - $end{type=text;text=§a废弃地 · 冲入风暴 已通关;reward=true;delay=60} @dungeon
+      false:
+      - $end{type=text;text=§a废弃地 · 冲入风暴 已通关;reward=true;delay=3} @dungeon
+#打掉压路机后
+wasteground_压路机:
+  async: true
+  action-script:
+    - condition: []
+      true:
+      - $obstacle{group=峡谷吊车;repeat=false;operation=delete} @dungeon
+      - $command{text=a waypoint delete 压路机;console=false;death-player=true} @player
+      - $script{script=wasteground_after_roller;leader=true} @player
+#调查笔记本打开UI
+wasteground_macbook:
+  action-script:
+    - condition: []
+      true:
+      - $command{text=arcartx screen open waste_helios_mail %player_name%;console=false;death-player=false} @self

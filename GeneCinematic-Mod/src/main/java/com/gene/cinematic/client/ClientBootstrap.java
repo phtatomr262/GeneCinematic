@@ -28,7 +28,10 @@ public final class ClientBootstrap {
         GcNetwork.init();
 
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(Keys.SKIP));
-        modBus.addListener((RegisterShadersEvent e) -> PostProcessor.registerShaders(e));
+        modBus.addListener((RegisterShadersEvent e) -> {
+            PostProcessor.registerShaders(e);
+            com.gene.cinematic.render.Shaders.register(e);
+        });
         modBus.addListener((RegisterGuiOverlaysEvent e) -> {
             // 最底层：后处理（世界画完、GUI 还没画）
             e.registerBelowAll("post", (gui, g, partial, w, h) -> PostProcessor.render(g, partial));

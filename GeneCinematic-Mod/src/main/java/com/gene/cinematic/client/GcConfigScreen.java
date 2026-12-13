@@ -22,7 +22,7 @@ public final class GcConfigScreen extends Screen {
     @Override
     protected void init() {
         int cx = width / 2 - 100;
-        int y = height / 4;
+        int y = height / 4 - 12;
         addRenderableWidget(CycleButton.onOffBuilder(GcConfig.enabled())
                 .create(cx, y, 200, 20, Component.literal("演出效果总开关"), (b, v) -> GcConfig.setEnabled(v)));
         y += 24;
@@ -32,6 +32,9 @@ public final class GcConfigScreen extends Screen {
         y += 24;
         addRenderableWidget(CycleButton.onOffBuilder(GcConfig.screenShake())
                 .create(cx, y, 200, 20, Component.literal("屏幕震动"), (b, v) -> GcConfig.setScreenShake(v)));
+        y += 24;
+        addRenderableWidget(CycleButton.onOffBuilder(GcConfig.postEffects())
+                .create(cx, y, 200, 20, Component.literal("扭曲 / 色差（黑屏时关掉）"), (b, v) -> GcConfig.setPostEffects(v)));
         y += 24;
         addRenderableWidget(new AbstractSliderButton(cx, y, 200, 20, Component.empty(), GcConfig.flashStrength()) {
             {

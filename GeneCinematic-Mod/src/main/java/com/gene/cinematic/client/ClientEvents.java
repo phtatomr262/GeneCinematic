@@ -150,11 +150,6 @@ public final class ClientEvents {
     public static void onOverlayPre(RenderGuiOverlayEvent.Pre e) {
         ResourceLocation id = e.getOverlay().id();
         if (!"minecraft".equals(id.getNamespace())) return;
-        // 有可跳过的演出时，长按 Tab 不弹出玩家列表
-        if (id.equals(VanillaGuiOverlay.PLAYER_LIST.id()) && SceneManager.get().skippable() != null) {
-            e.setCanceled(true);
-            return;
-        }
         if (FrameState.current.hideHud && !KEEP.contains(id)) e.setCanceled(true);
     }
 

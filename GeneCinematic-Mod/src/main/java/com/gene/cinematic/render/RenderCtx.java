@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -218,13 +217,37 @@ public final class RenderCtx {
     // ------------------------------------------------------------------ 输出
 
     public void flush() {
-        boolean any = false;
-        for (Buf b : batches.values()) any |= b.n > 0;
+        boolean any = false, anyAdd = false;
+        for (Map.Entry<Key, Buf> e : batches.entrySet()) {
+            any |= e.getValue().n > 0;
+            anyAdd |= e.getValue().n > 0 && e.getKey().blend() == Blend.ADD;
+        }
         if (!any) return;
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        // Aperture 等会给主帧缓冲挂额外的颜色附件：只写颜色附件 0，画完原样恢复
+        GlBuffers.Saved saved = GlBuffers.save();
+        try {
+            GlBuffers.onlyColor0();
+            drawPasses(Blend.values());
+            // 接入 Aperture 的泛光：发光（叠加）部分再画一遍进它的发光缓冲
+            if (anyAdd && com.gene.cinematic.config.GcConfig.apertureBloom() && com.gene.cinematic.config.Quality.bloom()
+                    && com.gene.cinematic.compat.ApertureCompat.present()) {
+                com.gene.cinematic.compat.ApertureCompat.emission(() -> drawPasses(new Blend[]{Blend.ADD}));
+            }
+        } finally {
+            for (Buf b : batches.values()) b.n = 0;
+            RenderSystem.depthMask(true);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+            RenderSystem.enableCull();
+            GlBuffers.restore(saved);
+        }
+    }
+
+    private void drawPasses(Blend[] order) {
+        RenderSystem.setShader(Shaders::fx);
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
-        for (Blend blend : Blend.values()) {
+        for (Blend blend : order) {
             for (Map.Entry<Key, Buf> e : batches.entrySet()) {
                 if (e.getKey().blend() != blend || e.getValue().n == 0) continue;
                 switch (blend) {
@@ -252,12 +275,7 @@ public final class RenderCtx {
                     bb.vertex(pose, d[i], d[i + 1], d[i + 2]).uv(d[i + 3], d[i + 4]).color(d[i + 5], d[i + 6], d[i + 7], d[i + 8]).endVertex();
                 }
                 BufferUploader.drawWithShader(bb.end());
-                b.n = 0;
             }
         }
-        RenderSystem.depthMask(true);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
-        RenderSystem.enableCull();
     }
 }

@@ -20,12 +20,17 @@ import org.slf4j.LoggerFactory;
  *   - 不替换原版后处理链（GameRenderer#postEffect，ArcartX 的 shader 包会用它），后处理用自己的帧缓冲；
  *   - 镜头只在 Forge 的 ViewportEvent 上做「叠加」偏移，ArcartX 镜头场景期间照样生效、不抢控制；
  *   - 跟随实体只用原版实体网络 ID（服务器在事件里发），不读取 ArcartX 模型。
+ *
+ * 渲染 MOD 兼容（Embeddium / Aperture / Oculus）：
+ *   - 世界效果用自己的着色器 gcine_fx，不被按名字改写原版着色器的渲染 MOD 二次处理；
+ *   - 画之前把帧缓冲读写目标切到颜色附件 0，画完恢复（Aperture 会给主帧缓冲挂额外附件）；
+ *   - 装了 Aperture 时，发光效果通过它公开的 ApertureBloomApi 接入泛光（反射调用，不是硬依赖）。
  */
 @Mod(GeneCinematic.MODID)
 public final class GeneCinematic {
 
     public static final String MODID = "gene_cinematic";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.0.2";
     public static final Logger LOG = LoggerFactory.getLogger("GeneCinematic");
 
     public GeneCinematic() {

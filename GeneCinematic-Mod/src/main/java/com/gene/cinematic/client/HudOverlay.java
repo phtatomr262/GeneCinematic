@@ -54,6 +54,8 @@ public final class HudOverlay {
     private static void renderDebug(GuiGraphics g, Font font, float partial) {
         int y = 4;
         g.drawString(font, "§6[GeneCinematic] §f画质 " + Quality.effective().label + (Quality.shaderPackActive() ? " §e(光影：后处理关闭)" : "")
+                + (com.gene.cinematic.render.PostProcessor.disabledBySelfCheck() ? " §c(后处理自检失败已关闭)" : Quality.postFx() ? " §a后处理开" : " §7后处理关")
+                + (com.gene.cinematic.compat.ApertureCompat.present() ? " §bAperture 兼容" : "")
                 + " §7粒子 " + PixelParticles.count() + " 效果 " + SceneManager.get().effectCount(), 4, y, 0xFFFFFFFF, true);
         y += 10;
         for (Map.Entry<String, SceneInstance> e : SceneManager.get().scenes().entrySet()) {

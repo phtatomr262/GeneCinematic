@@ -21,6 +21,9 @@ import org.bukkit.event.Listener;
 final class MythicHook extends MythicBridge implements Listener {
 
     private final GeneCinematicBridge plugin;
+    private int mechanics;
+    private int conditions;
+    private boolean reportScheduled;
 
     MythicHook(GeneCinematicBridge plugin) {
         this.plugin = plugin;
@@ -46,6 +49,9 @@ final class MythicHook extends MythicBridge implements Listener {
         String n = e.getMechanicName();
         if (n != null && (n.equalsIgnoreCase("gcine") || n.equalsIgnoreCase("genecinematic"))) {
             e.register(new GcineMechanic(plugin, e.getConfig()));
+            mechanics++;
+            plugin.debug("MM 机制 gcine 已注册：" + e.getConfig().getLine());
+            scheduleReport();
         }
     }
 
@@ -55,9 +61,26 @@ final class MythicHook extends MythicBridge implements Listener {
         if (n == null) return;
         if (n.equalsIgnoreCase("gcineinstalled")) {
             e.register(new InstalledCondition(plugin));
+            conditions++;
+            scheduleReport();
         } else if (n.equalsIgnoreCase("gcineall")) {
             e.register(new AllInstalledCondition(plugin, e.getConfig()));
+            conditions++;
+            scheduleReport();
         }
+    }
+
+    /** MM 加载 / 重载技能结束后在后台报一次：这次 MM 认到了几处 gcine。0 处说明 MM 文件没换或没重载。 */
+    private void scheduleReport() {
+        if (reportScheduled) return;
+        reportScheduled = true;
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            plugin.getLogger().info("MythicMobs 已加载 gcine 机制 " + mechanics + " 处、gcine 条件 " + conditions + " 处"
+                    + "（换上改好的废弃地配置后，机制应该至少 4 处；0 处说明 MM 用的还是旧文件或没重载）");
+            mechanics = 0;
+            conditions = 0;
+            reportScheduled = false;
+        }, 40L);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

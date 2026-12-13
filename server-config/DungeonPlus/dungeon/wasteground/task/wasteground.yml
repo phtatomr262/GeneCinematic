@@ -1,0 +1,149 @@
+
+#任务名可自定义,但一个地牢内的任务名不可重复,否则将会相互覆盖
+con1:
+  # [修复] 原来 1 秒处还会重复执行一遍开局脚本（重复生成 NPC、重复刷怪物组、再刷一个艾米），
+  #        这些在 option.yml 开局已经执行过，E 难度会出现两个艾米。这里只保留剧情字幕和配音。
+  #        同时删掉了 tell "sb"/"CAO"/"NMB" 调试消息。
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 塔伦 喂，听得到么，爱丽丝，这次由我来做这次行动的总指挥。 6000 sound/plot/wasteground/01.ogg ~@ALL
+
+    8:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 听得到，这里满是智械的残骸，真是壮观。 5000 sound/plot/wasteground/02.ogg ~@ALL
+    14:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 哼，那里一半的智械都是我摧毁的，世事无常，转眼间三年就过去了。 8000 sound/plot/wasteground/03.ogg ~@ALL
+    23:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 塔伦师傅原来这么厉害 1000 sound/plot/wasteground/04.ogg ~@ALL
+    25:
+    - SendCaption player name view/overlay/caption/alice.png 艾米 爱丽丝，别看他是个老家伙，智械战争时期，塔伦可以说是人类的英雄。 6000 sound/plot/wasteground/05.ogg ~@ALL
+    32:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 爱丽丝，敌人发现你们了。和艾米一人负责一边。 4000 sound/plot/wasteground/06.ogg ~@ALL
+    37:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 看来那个大机器人造成的震动吸引了很多人来这。 3000 sound/plot/wasteground/07.ogg ~@ALL
+con2:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 爱丽丝 艾米，我看到了一个人。 2000 sound/plot/wasteground/08.ogg ~@ALL
+    4:
+    - SendCaption player name view/overlay/caption/alice.png 艾米 嗯...让我们去问问。 2000 sound/plot/wasteground/09.ogg ~@ALL
+con3:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 塔伦 爱丽丝，我提醒你一下，那家伙在说谎。 4000 sound/plot/wasteground/10.ogg ~@ALL
+    # [修复] 原来这里和下一句都写成 6:，YAML 键重复导致「你的意思是？」(11.ogg) 被覆盖、从来没播过。
+    #        改为 5 秒播 11.ogg，7 秒播 12.ogg。
+    5:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 你的意思是？ 1000 sound/plot/wasteground/11.ogg ~@ALL
+    7:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 我和克雷迪亚这几天一直在关注这里，并没有收到过所谓的求救信号。 6000 sound/plot/wasteground/12.ogg ~@ALL
+    13:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 我会小心的。 1000 sound/plot/wasteground/13.ogg ~@ALL
+    15:
+    - SendCaption player name view/overlay/caption/alice.png 艾米 好了，塔伦。那个家伙确实很古怪，现在我们去启动这台吊车吧。 5000 sound/plot/wasteground/14.ogg ~@ALL
+con4:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 安可 听得到么，两位，抱歉打扰你们。但艾米，我现在需要你来帮一下我。 5000 sound/plot/wasteground/15.ogg ~@ALL
+    7:
+    - SendCaption player name view/overlay/caption/alice.png 艾米 安可，是那个东西到了？ 2000 sound/plot/wasteground/16.ogg ~@ALL
+    10:
+    - SendCaption player name view/overlay/caption/alice.png 安可 是，我在这里等你。 2000 sound/plot/wasteground/17.ogg ~@ALL
+    13:
+    - SendCaption player name view/overlay/caption/alice.png 艾米 爱丽丝，你先进去，这里面充斥着毒气，千万要小心，待会儿我就赶回来。记得提防刚才那个人。 8000 sound/plot/wasteground/18.ogg ~@ALL
+    22:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 嗯。我们保持沟通。 1000 sound/plot/wasteground/19.ogg ~@ALL
+con5:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 爱丽丝 缪斯？你怎么在这里？ 2000 sound/plot/wasteground/20.ogg ~@ALL
+    4:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 抱歉，我撒了个小谎。其实有条旧维修通道，战争时期的应急路线。跟我来吧。 6000 sound/plot/wasteground/21.ogg ~@ALL
+    11:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 你在这里多久了？ 2000 sound/plot/wasteground/22.ogg ~@ALL
+    14:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 我的妻女是智械战争爆发第二年离开的，现在想想，我在这里居住也快有两年了。 7000 sound/plot/wasteground/23.ogg ~@ALL
+    22:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 欸，你知道禅么？它们在地下潜伏17年之久，就为了破土而出。 6000 sound/plot/wasteground/24.ogg ~@ALL
+    29:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 那沉睡者将苏醒，不是作为毁灭者，而是作为裁决者。它将分辨麦子与稗子，将配得的灵魂引向新的黎明。 9000 sound/plot/wasteground/25.ogg ~@ALL
+    39:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 真是个怪人。 1000 sound/plot/wasteground/26.ogg ~@ALL
+    41:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 对了，前几天我还听到一个可能对你们有用的线索，对面那台大家伙，他有着四个控制器，会不会把那些控制器关闭掉，它就不会有反应了？ 10000 sound/plot/wasteground/27.ogg ~@ALL
+    52:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 但我们怎么过去呢，这里都是废水。 3000 sound/plot/wasteground/28.ogg ~@ALL
+
+con6:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 爱丽丝 看来我要想办法度过这条受到污染的河流，似乎可以把集装箱击落下来。 6000 sound/plot/wasteground/29.ogg ~@ALL
+    8:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 奇怪。那个人呢？ 6000 sound/plot/wasteground/30.ogg ~@ALL
+con7:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 爱丽丝 半栋商业楼高，还真不是夸张的说法啊！ 4000 sound/plot/wasteground/31.ogg ~@ALL
+    6:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 看来这就是他说的控制器了，塔伦师傅，你在么？ 4000 sound/plot/wasteground/32.ogg ~@ALL
+    11:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 信号刚恢复，爱丽丝，我听到你们的对话了。听他丫放屁，这台机械，我要是没记错，在战争时期，人们是因为畏惧它的力量。怕它变成智械的一员，所以给它增加了限制。 17000 sound/plot/wasteground/33.ogg ~@ALL
+    29:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 这么说他果然在骗我。 2000 sound/plot/wasteground/34.ogg ~@ALL
+    32:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 你可以用到维克多之前给到的U盘，将控制器尝试关闭。奇怪的是为什么，他不自己打开控制器呢？ 10000 sound/plot/wasteground/35.ogg ~@ALL
+    43:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 我去尝试一下。 1000 sound/plot/wasteground/36.ogg ~@ALL
+
+con8:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 爱丽丝 身份验证？奇怪。似乎是成功了，塔伦。 5000 sound/plot/wasteground/37.ogg ~@ALL
+    7:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 这边没有检测到什么异常反应，应该可以继续。但我的直觉总感觉哪里有些奇怪。 9000 sound/plot/wasteground/38.ogg ~@ALL
+    18:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 或许是我们多虑了。 1000 sound/plot/wasteground/39.ogg ~@ALL
+
+con9:
+  # 时间 / 秒
+  - 1:
+    # 触发的脚本
+    - SendCaption player name view/overlay/caption/amy.png 塔伦 等等！爱丽丝！我通过卫星观测，那些控制器——能量流向是反的！ 6000 sound/plot/wasteground/40.ogg ~@ALL
+    8:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 太晚了。神子...已经要苏醒了。以为我会不知道么，我早就提前修改了这里的控制器，但我还差一把钥匙。 10000 sound/plot/wasteground/41.ogg ~@ALL
+    19:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 你从一开始就在引导我们！你就是博士所说的阿克塞尔！ 4000 sound/plot/wasteground/42.ogg ~@ALL
+    24:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 引导？不，我只是让你们看到了想看到的东西。你对「拯救」的执念，恰恰成为了「觉醒」的钥匙。 9000 sound/plot/wasteground/43.ogg ~@ALL
+    34:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 现在，最后一个控制器已经无所谓了。 4000 sound/plot/wasteground/44.ogg ~@ALL
+    39:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 你们的博士——克雷迪亚，他比任何人都清楚这一天会到来。所有的因果都是既定的。你注定会来开启克雷瑟斯，也只有你可以启动克雷瑟斯，你根本不清楚基因序列改造所带来的是什么！ 22000 sound/plot/wasteground/45.ogg ~@ALL
+    62:
+    - SendCaption player name view/overlay/caption/alice.png 塔伦 爱丽丝！你那里出现了巨量的能量反应！克雷瑟斯...唤醒了。 7000 sound/plot/wasteground/46.ogg ~@ALL
+    70:
+    - SendCaption player name view/overlay/caption/alice.png ？？？ 克雷瑟斯不是武器，而是「方舟」。当洪水来临时，它将承载被选中的意识，前往「伊甸园」。而你们...你们都是被选中的候选者。 14000 sound/plot/wasteground/47.ogg ~@ALL
+    85:
+    - SendCaption player name view/overlay/caption/alice.png 爱丽丝 你疯了！阿克塞尔！ 1000 sound/plot/wasteground/48.ogg ~@ALL
+    87:
+    # [修复] 这句是阿克塞尔回应「你疯了！阿克塞尔！」，原来说话人写成了爱丽丝。配音文件不变。
+    - SendCaption player name view/overlay/caption/alice.png 阿克塞尔 疯狂？还是清醒？当你发现整个世界都是舞台，而你只是其中的演员时，你会选择继续表演吗？ 11000 sound/plot/wasteground/49.ogg ~@ALL
+    102:
+    - SendCaption player name view/overlay/caption/alice.png 阿克塞尔 现在我将赐予神子新生！而这个新诞生的神子，将会终止人们对文明的罪行！ 10000 sound/plot/wasteground/50.ogg ~@ALL
+    # [GCINE] 第 120 秒：演出结束，开打（第 112 秒的唤醒由 MM 演出导演执行）
+    120:
+    - $script{script=wasteground_boss_awake;leader=true} @player
+
+# ===================== 以下为新增 =====================
+# [新增] 开局 1 秒后判断是否 E 难度（剧情模式），决定是否播放 con1 剧情。
+#        延迟 1 秒是为了等开局时写入的「剧情模式」数据就绪。
+init:
+  - 1:
+    - $script{script=wasteground_start;leader=true} @player

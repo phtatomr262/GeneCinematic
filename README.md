@@ -19,6 +19,7 @@ GeneCinematic/
 │       ├─ textures/{particle,beam,decal,model}/  32px 像素贴图
 │       └─ shaders/core/gcine_post.*         全屏后处理（扭曲 / 色差）
 ├─ server-config/                     要放到服务器上的 MM / DungeonPlus 改动
+├─ docs/使用文档_MM与DungeonPlus接入.md  服务器怎么接：gcine 机制、条件、DungeonPlus 流程
 ├─ docs/场景JSON字段说明.md            策划改时间、颜色、大小看这个
 ├─ docs/对接与兼容说明.md              协议、MM 机制、跳过流程、ArcartX 兼容、验收对照
 └─ tools/gen_textures.py              像素贴图生成器（美术可以直接覆盖 PNG）
@@ -29,10 +30,10 @@ GeneCinematic/
 **服务器**
 1. `GeneCinematicBridge-1_0_0.jar` 放进 `plugins/`（软依赖 MythicMobs、PlaceholderAPI）。
 2. 用 `server-config/MythicMobs/packs/机械战警/` 下的两个文件覆盖同名文件（改动都标了 `[GCINE]`，可以对照合并），然后 `/mm reload`。
-3. 把 `server-config/DungeonPlus/actionscript/wasteground_skip_追加片段.yml` 里的 `wasteground_skip` 组追加到 `actionscript/wasteground.yml`。
+3. 用 `server-config/DungeonPlus/` 下的三个文件覆盖（或按 `[GCINE]` 合并）：E 难度刷出演出导演和轰炸器、第 120 秒开打、跳过、结束清理。详细见 **docs/使用文档_MM与DungeonPlus接入.md**。
 4. 按需改 `plugins/GeneCinematicBridge/config.yml`（跳过规则、跳过后执行的命令、粒子拦截半径）。
 
-**客户端**：`gene_cinematic-1.0.0.jar` 放进整合包 `mods/`。纯客户端 MOD，服务器不用装；进没有桥接插件的服务器也不会报错。
+**客户端**：`gene_cinematic-1.0.2.jar` 放进整合包 `mods/`。纯客户端 MOD，服务器不用装；进没有桥接插件的服务器也不会报错。
 
 ## 和 ArcartX 的兼容（2.16.1953 及之后版本）
 
@@ -42,6 +43,7 @@ GeneCinematic/
 - 黑边只隐藏 `minecraft:` 命名空间的原版 HUD，ArcartX 的界面、SendCaption 字幕不受影响。
 - 跟随实体只用原版实体网络 ID（服务器在事件里发），不读 ArcartX 模型数据。
 - 阿克塞尔、炮弹、爆炸的模型和动画、镜头、字幕语音继续由 ArcartX / DungeonPlus 负责，本 MOD 不做。
+- 渲染 MOD：已按 Embeddium Gene Fork 0.3.31、Aperture 3.5.3、Aperture Embeddium Bridge 3.4.2 适配，装了 Aperture 时发光效果接入它的泛光（见 docs/对接与兼容说明.md 第 9 节）。
 
 ## 常用命令
 

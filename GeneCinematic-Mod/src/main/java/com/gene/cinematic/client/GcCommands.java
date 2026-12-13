@@ -26,6 +26,7 @@ import java.util.Map;
  *   /gcinec event <场景> <事件> [半径] [刻]       在脚下本地触发事件（测试轰炸：/gcinec event wasteground_bombard strike）
  *   /gcinec skip                                 本地跳过
  *   /gcinec reload                               重载资源包里的场景 JSON（等于 F3+T 只重载场景）
+ *   /gcinec post on|off                          全屏后处理（扭曲 / 色差）开关，遇到黑屏先关掉
  *   /gcinec debug                                调试显示开关
  *   /gcinec list                                 列出已加载的场景和 JSON 错误
  */
@@ -80,6 +81,19 @@ public final class GcCommands {
                     for (String err : SceneLoader.errors()) msg("§c" + err);
                     return 1;
                 }))
+                .then(Commands.literal("post")
+                        .then(Commands.literal("on").executes(c -> {
+                            com.gene.cinematic.config.GcConfig.setPostEffects(true);
+                            com.gene.cinematic.config.GcConfig.save();
+                            msg("§a扭曲 / 色差 已开启" + (com.gene.cinematic.render.PostProcessor.disabledBySelfCheck() ? "§e（但本次启动自检失败，重启游戏后才会再试）" : ""));
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            com.gene.cinematic.config.GcConfig.setPostEffects(false);
+                            com.gene.cinematic.config.GcConfig.save();
+                            msg("§7扭曲 / 色差 已关闭（其他效果不受影响）");
+                            return 1;
+                        })))
                 .then(Commands.literal("debug").executes(c -> {
                     HudOverlay.debug = !HudOverlay.debug;
                     msg("§7调试显示 " + (HudOverlay.debug ? "§a开" : "§c关"));

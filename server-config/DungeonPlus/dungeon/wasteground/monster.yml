@@ -1,0 +1,98 @@
+groups:
+  boss:
+  - monster:
+    - $mob{plugin=MythicMobs;name=克雷瑟斯出生;location=-386.0,75.0,-165.0;amount=1;yaw=-90;scattered=0}
+      @dungeon
+    condition:
+    - $kill{mobname=克雷瑟斯出生;amount=1} @system
+    start: []
+    end:
+    - $script{script=wasteground_ending;leader=true} @player
+    auto-start: false
+  # [GCINE] E 难度苏醒演出的导演（隐形盔甲架，按时间轴执行全部演出，120 秒后自己移除）
+  演出导演:
+  - monster:
+    - $mob{plugin=MythicMobs;name=废弃地_演出导演;location=-386.0,75.0,-165.0;amount=1;scattered=0}
+      @dungeon
+    condition: []
+    start: []
+    end: []
+    auto-start: false
+  # [GCINE] E 难度 BOSS 战的电磁炮轰炸器（每 25 秒一轮，BOSS 死后由 wasteground_ending 清掉）
+  轰炸器:
+  - monster:
+    - $mob{plugin=MythicMobs;name=废弃地_轰炸器;location=-386.0,75.0,-165.0;amount=1;scattered=0}
+      @dungeon
+    condition: []
+    start: []
+    end: []
+    auto-start: false
+  集装箱:
+  - monster: &id001 []
+    condition: *id001
+    start: *id001
+    end: *id001
+    auto-start: false
+  空地:
+  - monster:
+    - $mob{plugin=MythicMobs;name=废弃地守护;location=-52.0,69.0,-126.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=废弃地守护;location=-29.0,70.0,-192.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=废弃地守护;location=-16.0,74.0,-157.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=捍卫者;location=-39.0,69.0,-132.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=新突击者;location=-45.0,69.0,-128.0;amount=2;scattered=2}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=捍卫者;location=-8.0,74.0,-159.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=新突击者;location=-14.0,74.0,-157.0;amount=2;scattered=3}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=捍卫者;location=-22.0,69.0,-188.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=新突击者;location=-28.0,70.0,-189.0;amount=2;scattered=3}
+      @dungeon
+    condition:
+    - $kill{mobname=废弃地守护;amount=3} @system
+    start: []
+    end:
+    - $data{key=电池数;type=value;operation=set;value=3} @dungeon
+    - $command{text=a waypoint delete 守护,a waypoint add 吊车 操控吊车 waypoint -59 74 -187;console=false;death-player=true}
+      @player
+    - $gdk-task-add{id=ch1;name=操控吊车;detail=找到吊车的解锁码，在控制终端输入} @dungeon
+    - $gene-keypad{id=crane_panel;x=-59;y=70;z=-188;code=1507;timeout=120;model=block/fqcaozuoban;range=4;label=吊车控制终端;remove-on-success=false;success=action:wasteground_test}
+      @dungeon
+    - $gene-kit{type=prop;id=wasteground_MacBook;at=-64.5,73,-188;model=block/wasteground_MacBook;count=99;remove-on-success=false;click=action:wasteground_macbook;range-use=2}
+      @dungeon
+    auto-start: false
+  峡谷怪:
+  - monster:
+    - $mob{plugin=MythicMobs;name=捍卫者;location=136.0,74.0,-154.0;amount=2;scattered=2}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=新突击者;location=123.0,74.0,-164.0;amount=2;scattered=2}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=新突击者;location=91.0,74.0,-169.0;amount=2;scattered=2}
+      @dungeon
+    condition: &id002 []
+    start: *id002
+    end: *id002
+    auto-start: false
+  炮台:
+  - monster:
+    - $mob{plugin=MythicMobs;name=激光炮发射器不可动;location=-85.0,78.0,-109.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=激光炮发射器不可动;location=-114.0,80.0,-135.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=激光炮发射器不可动;location=-108.0,80.0,-135.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=激光炮发射器不可动;location=-95.0,80.0,-135.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=激光炮发射器不可动;location=-111.0,79.0,-143.0;amount=1;scattered=0}
+      @dungeon
+    - $mob{plugin=MythicMobs;name=激光炮发射器不可动;location=-109.0,80.0,-156.0;amount=1;scattered=0}
+      @dungeon
+    condition: &id003 []
+    start: *id003
+    end: *id003
+    auto-start: false

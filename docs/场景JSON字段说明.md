@@ -23,7 +23,7 @@
 {
   "id": "wasteground_awaken",      // 场景 ID，服务器用它找场景
   "duration": 2400,                // 总时长（刻）。0 = 事件型场景（没有时间轴，只按服务器事件播放，如轰炸）
-  "skippable": true,               // 是否显示「长按 Tab 跳过」
+  "skippable": true,               // 是否显示「长按 Enter 跳过」
   "anchors": { "boss_chest": [0, 11, 0] },   // 命名点，相对锚点
   "timeline": [ ... ],             // 时间轴
   "events": { "strike": [ ... ] }, // 服务器事件触发的效果组
@@ -165,6 +165,7 @@
 | `/gcinec event <场景> <事件> [半径] [刻]` | 在脚下触发事件，例如 `/gcinec event wasteground_bombard strike` |
 | `/gcinec skip` | 本地跳过 |
 | `/gcinec reload` | 重载场景 JSON 并显示错误 |
+| `/gcinec post on\|off` | 全屏后处理（扭曲 / 色差）开关，遇到黑屏先关掉 |
 | `/gcinec debug` | 左上角显示场景 / 当前刻 / 效果数，世界里标出锚点（黄）和命名点（蓝） |
 | `/gcinec list` | 已加载的场景和 JSON 错误 |
 
