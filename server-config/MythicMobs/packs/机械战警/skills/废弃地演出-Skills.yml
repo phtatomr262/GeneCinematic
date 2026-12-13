@@ -42,8 +42,9 @@
  - sudoskill{s=控制器逆流_加粗} @mir{r=64;target=armorstand;t=废弃地_控制器逆流}
  - skill{s=废弃地演出_BOSS发光;repeat=50;repeati=20} @self ?!gcineall{r=96}
  # 70 秒 克雷瑟斯不是武器，是方舟 → 全景镜头
+ # [GCINE] 装了 MOD 的人整场由 MOD 镜头一镜到底，这里只给没装 MOD 的人播 ArcartX 镜头（两个镜头同时抢会乱）
  - delay 160
- - cmd{c="a camera scene <target.name> <caster.var.全景镜头>"} @pir{r=96}
+ - cmd{c="a camera scene <target.name> <caster.var.全景镜头>"} @pir{r=96;conditions=[  - gcineinstalled false ]}
  # 85 秒 爱丽丝：你疯了！→ 红线闪一次
  - delay 300
  - sudoskill{s=控制器逆流_闪烁} @mir{r=64;target=armorstand;t=废弃地_控制器逆流}

@@ -81,17 +81,17 @@ public final class GcCommands {
                     for (String err : SceneLoader.errors()) msg("§c" + err);
                     return 1;
                 }))
-                .then(Commands.literal("post")
+                .then(Commands.literal("camera")
                         .then(Commands.literal("on").executes(c -> {
-                            com.gene.cinematic.config.GcConfig.setPostEffects(true);
+                            com.gene.cinematic.config.GcConfig.setCinematicCamera(true);
                             com.gene.cinematic.config.GcConfig.save();
-                            msg("§a扭曲 / 色差 已开启" + (com.gene.cinematic.render.PostProcessor.disabledBySelfCheck() ? "§e（但本次启动自检失败，重启游戏后才会再试）" : ""));
+                            msg("§a演出镜头已开启（演出期间由 MOD 接管镜头）");
                             return 1;
                         }))
                         .then(Commands.literal("off").executes(c -> {
-                            com.gene.cinematic.config.GcConfig.setPostEffects(false);
+                            com.gene.cinematic.config.GcConfig.setCinematicCamera(false);
                             com.gene.cinematic.config.GcConfig.save();
-                            msg("§7扭曲 / 色差 已关闭（其他效果不受影响）");
+                            msg("§7演出镜头已关闭（保持自己的视角，特效照常）");
                             return 1;
                         })))
                 .then(Commands.literal("debug").executes(c -> {

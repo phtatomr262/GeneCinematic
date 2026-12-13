@@ -175,6 +175,31 @@ public final class SceneLoader {
                     throw new SceneError(loc + " 字段 " + k + "：" + ex.getMessage());
                 }
             }
+            // camera 效果的关键帧：每帧的 pos / look 也要校验命名点
+            if (o.has("keys") && o.get("keys").isJsonArray()) {
+                com.google.gson.JsonArray keys = o.getAsJsonArray("keys");
+                for (int j = 0; j < keys.size(); j++) {
+                    if (!keys.get(j).isJsonObject()) throw new SceneError(loc + " keys[" + j + "] 必须是对象");
+                    JsonObject kf = keys.get(j).getAsJsonObject();
+                    if (!kf.has("t") || !kf.get("t").isJsonPrimitive() || !kf.get("t").getAsJsonPrimitive().isNumber()) {
+                        throw new SceneError(loc + " keys[" + j + "] 缺少数字字段 t");
+                    }
+                    for (String k : new String[]{"pos", "look", "pos_fallback", "look_fallback"}) {
+                        JsonElement v = kf.get(k);
+                        if (v == null) {
+                            if (k.equals("pos") || k.equals("look")) throw new SceneError(loc + " keys[" + j + "] 缺少字段 " + k);
+                            continue;
+                        }
+                        try {
+                            PosRef ref = PosRef.parse(v);
+                            String err = ref == null ? null : ref.check(def);
+                            if (err != null) throw new SceneError(loc + " keys[" + j + "] 字段 " + k + "：" + err);
+                        } catch (IllegalArgumentException | IllegalStateException | UnsupportedOperationException ex) {
+                            throw new SceneError(loc + " keys[" + j + "] 字段 " + k + "：" + ex.getMessage());
+                        }
+                    }
+                }
+            }
             for (String k : new String[]{"color", "core_color", "color_to", "sub_color"}) {
                 JsonElement v = o.get(k);
                 if (v != null && v.isJsonPrimitive() && v.getAsString().startsWith("#")) {

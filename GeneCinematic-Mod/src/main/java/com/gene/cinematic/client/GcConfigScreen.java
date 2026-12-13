@@ -33,8 +33,8 @@ public final class GcConfigScreen extends Screen {
         addRenderableWidget(CycleButton.onOffBuilder(GcConfig.screenShake())
                 .create(cx, y, 200, 20, Component.literal("屏幕震动"), (b, v) -> GcConfig.setScreenShake(v)));
         y += 24;
-        addRenderableWidget(CycleButton.onOffBuilder(GcConfig.postEffects())
-                .create(cx, y, 200, 20, Component.literal("扭曲 / 色差（黑屏时关掉）"), (b, v) -> GcConfig.setPostEffects(v)));
+        addRenderableWidget(CycleButton.onOffBuilder(GcConfig.cinematicCamera())
+                .create(cx, y, 200, 20, Component.literal("演出镜头（一镜到底）"), (b, v) -> GcConfig.setCinematicCamera(v)));
         y += 24;
         addRenderableWidget(new AbstractSliderButton(cx, y, 200, 20, Component.empty(), GcConfig.flashStrength()) {
             {

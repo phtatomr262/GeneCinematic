@@ -41,6 +41,7 @@ public final class EffectRegistry {
         reg("scorch_decal", ScorchDecalEffect::new);
         reg("sound", SoundEffect::new);
         reg("emitter", EmitterEffect::new);
+        reg("camera", CameraEffect::new);
     }
 
     private static void reg(String id, Supplier<Effect> s) {

@@ -30,7 +30,7 @@ DungeonPlus（关满 4 个控制器 → wasteground_con_9）
 
 | 文件 | 改了什么 |
 |---|---|
-| `plugins/GeneCinematicBridge-1_0_0.jar` | 新增 |
+| `plugins/GeneCinematicBridge-1_0_1.jar` | 新增 |
 | `MythicMobs/packs/机械战警/skills/废弃地演出-Skills.yml` | 时间轴开头加 `gcine start`；红线 / 红光 / 落石加 `?!gcineall`；名牌只发给没装 MOD 的人；轰炸落点加 `gcine strike`；新增技能 `废弃地演出_跳过` |
 | `MythicMobs/packs/机械战警/mobs/废弃地演出-Mobs.yml` | 阿克塞尔刷出时 `gcine bind`（告诉 MOD 他的实体 ID） |
 | `DungeonPlus/actionscript/wasteground.yml` | `wasteground_con_9` 拆成 E / N·H 两条路；新增 `wasteground_awake_now`、`wasteground_boss_awake`、`wasteground_bombard_start`、`wasteground_skip`；`wasteground_ending` 加演出清理 |
@@ -146,8 +146,10 @@ scenes:
 |---|---|
 | `/gcine status` 显示未安装 | 客户端没装 MOD、版本不一致，或在 MOD 设置里关了总开关 |
 | 进了副本什么都不播 | 导演没刷出来：检查 `演出导演` 怪物组有没有被 `wasteground_story_con9` 启动；`/gcine sessions` 看有没有会话 |
+| `/gcine play` 有特效，刷导演（`/mm m s 废弃地_演出导演`）只有黑边、`/gcine sessions` 是 0 个 | 插件 1.0.0 的问题：MM 的 `@pir` 默认不选中创造 / 旁观模式的玩家，管理员用创造模式测试时 `gcine` 一个人都选不到。1.0.1 起 `gcine` 会选中创造模式的玩家。黑边是 ArcartX 镜头，和 MOD 无关 |
 | E 难度 BOSS 一开始就醒了 | `wasteground_con_9` 还是旧的（所有难度都立刻 `克雷瑟斯唤醒`），换成第 1 节的版本 |
 | 装了 MOD 还看到红色粒子线 | 粒子拦截没生效：看后台有没有「粒子拦截初始化失败」；或者 `particle-filter-radius` 是 0 |
 | 跳过后字幕还在播 / 120 秒又开打一次 | `on-skip-commands` 没执行成功，控制台手动执行一次那条命令看报错 |
-| 演出到第 19 秒左右画面变黑 | 第 19 秒热浪扭曲开始，这是第一次用到全屏后处理。1.0.1 起后处理会自检，检测到黑屏自动关闭；也可以输入 `/gcinec post off` 或在 MOD 设置里关掉「扭曲 / 色差」，其他效果不受影响 |
+| 演出到第 19 秒左右画面变黑 | MOD 1.0.2 及之前的全屏扭曲（热浪）造成的。1.0.3 已经去掉全屏后处理，换成 `gene_cinematic-1.0.3.jar` 即可 |
+| 不想被接管镜头 / 晕镜头 | MOD 设置里关掉「演出镜头」，或输入 `/gcinec camera off`，特效照常 |
 | 日志「客户端没有场景 xxx」 | 资源包里缺 JSON 或 JSON 写错，`/gcinec list` 看错误，这名玩家会自动走保底 |

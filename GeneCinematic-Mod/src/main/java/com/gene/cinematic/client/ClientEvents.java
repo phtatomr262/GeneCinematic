@@ -3,6 +3,7 @@ package com.gene.cinematic.client;
 import com.gene.cinematic.config.GcConfig;
 import com.gene.cinematic.net.GcNetwork;
 import com.gene.cinematic.render.CameraFx;
+import com.gene.cinematic.render.CineCamera;
 import com.gene.cinematic.render.FrameState;
 import com.gene.cinematic.render.PixelParticles;
 import com.gene.cinematic.render.Projector;
@@ -12,6 +13,9 @@ import com.gene.cinematic.scene.SceneManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -50,6 +54,7 @@ public final class ClientEvents {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         SceneManager.get().clearAll();
         CameraFx.clear();
+        CineCamera.reset();
     }
 
     @SubscribeEvent
@@ -132,6 +137,8 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles e) {
         FrameState fs = FrameState.current;
+        // 先放演出镜头（一镜到底），再在上面叠加震屏
+        CineCamera.apply(e, fs);
         if (!GcConfig.screenShake()) return;
         if (fs.shakeYaw == 0 && fs.shakePitch == 0 && fs.shakeRoll == 0) return;
         // 只做叠加偏移，ArcartX 镜头场景期间照样生效、不抢镜头控制
@@ -142,8 +149,12 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov e) {
-        double add = FrameState.current.fovAdd;
-        if (add != 0 && e.usedConfiguredFov()) e.setFOV(e.getFOV() + add);
+        FrameState fs = FrameState.current;
+        if (!e.usedConfiguredFov()) return;
+        double fov = e.getFOV();
+        if (fs.camFov > 0 && fs.camWeight > 0) fov += (fs.camFov - fov) * fs.camWeight;
+        fov += fs.fovAdd;
+        if (fov != e.getFOV()) e.setFOV(fov);
     }
 
     @SubscribeEvent
@@ -151,6 +162,29 @@ public final class ClientEvents {
         ResourceLocation id = e.getOverlay().id();
         if (!"minecraft".equals(id.getNamespace())) return;
         if (FrameState.current.hideHud && !KEEP.contains(id)) e.setCanceled(true);
+    }
+
+    /** 演出镜头期间不画第一人称的手和方块选框。 */
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent e) {
+        if (CineCamera.active()) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onHighlight(RenderHighlightEvent.Block e) {
+        if (CineCamera.active()) e.setCanceled(true);
+    }
+
+    /** 演出镜头期间屏蔽移动按键（只是本地输入；服务器上的位置、碰撞、推开都照常）。 */
+    @SubscribeEvent
+    public static void onMovementInput(MovementInputUpdateEvent e) {
+        if (!CineCamera.lockMove()) return;
+        var in = e.getInput();
+        in.forwardImpulse = 0;
+        in.leftImpulse = 0;
+        in.up = in.down = in.left = in.right = false;
+        in.jumping = false;
+        in.shiftKeyDown = false;
     }
 
     // ------------------------------------------------------------------ 命令

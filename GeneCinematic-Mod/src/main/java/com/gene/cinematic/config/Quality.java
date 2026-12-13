@@ -62,12 +62,6 @@ public enum Quality {
         return effective() != LOW;
     }
 
-    /** 全屏后处理（扭曲、色差）：低档关闭；光影开启时关闭。 */
-    public static boolean postFx() {
-        return GcConfig.postEffects() && effective() != LOW && !shaderPackActive()
-                && !com.gene.cinematic.render.PostProcessor.disabledBySelfCheck();
-    }
-
     /** Oculus / Iris 光影包是否在用（软依赖，反射调用公开 API，拿不到就当作开启，宁可少做后处理）。 */
     public static boolean shaderPackActive() {
         long now = System.currentTimeMillis();

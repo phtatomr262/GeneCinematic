@@ -1,5 +1,5 @@
 {
-  "_note": "废弃地 · 克雷瑟斯苏醒。boss_chest / boss_head 已按模型实测（keleisesi 缩放 5，born 第 0 帧的 hexin 骨骼）校正。时间单位：刻（20 刻 = 1 秒），坐标相对锚点（服务器发来，默认 BOSS 出生点 -386,75,-165）。字段说明见 docs/场景JSON字段说明.md。",
+  "_note": "废弃地 · 克雷瑟斯苏醒。boss_chest / boss_head 已按模型实测（keleisesi 缩放 5，born 第 0 帧的 hexin 骨骼）校正。时间单位：刻（20 刻 = 1 秒），坐标相对锚点（服务器发来，默认 BOSS 出生点 -386,75,-165）。字段说明见 docs/场景JSON字段说明.md。 1.0.3：镜头由 MOD 的 camera 效果接管（一镜到底），不再用 ArcartX 镜头；热浪改为像素热气，不再做全屏扭曲。",
   "id": "wasteground_awaken",
   "duration": 2400,
   "skippable": true,
@@ -56,6 +56,182 @@
     ]
   },
   "timeline": [
+    {
+      "t": 0,
+      "effect": "camera",
+      "id": "oner",
+      "until": 2392,
+      "blend_in": 50,
+      "blend_out": 50,
+      "lock_move": true,
+      "avoid_walls": true,
+      "_note": "一镜到底的演出镜头（替代 ArcartX 镜头 wastebossjt）。坐标相对锚点 = BOSS 出生点；BOSS 正面按 +X（阿克塞尔那一侧）。要微调就改这里的关键帧，/gcinec reload 后 /gcinec preview 看效果",
+      "keys": [
+        {
+          "t": 0,
+          "pos": "@anchor+26,22,26",
+          "look": "@anchor+0,10,0",
+          "_note": "0 秒 从玩家视角过渡到高空斜俯，四条红线汇向 BOSS 胸口"
+        },
+        {
+          "t": 140,
+          "pos": "@anchor+31,15,9",
+          "look": "@anchor+2,10,0",
+          "_note": "7 秒 绕到 BOSS 正面（+X 侧）"
+        },
+        {
+          "t": 185,
+          "pos": "@anchor+27,5,7",
+          "look": "@axel_body",
+          "_note": "9 秒 下降，对准黑雾里现身的阿克塞尔"
+        },
+        {
+          "t": 360,
+          "pos": "@anchor+24.5,3.2,4.5",
+          "look": "@axel_body",
+          "_note": "18 秒 慢慢推近"
+        },
+        {
+          "t": 430,
+          "pos": "@anchor+23,1.6,3.2",
+          "look": "@anchor+18,0.6,0",
+          "_note": "21 秒 低机位看脚下的能量环"
+        },
+        {
+          "t": 560,
+          "pos": "@anchor+26,6,-3",
+          "look": "@anchor+18,3,-6",
+          "_note": "28 秒 拉开，摇向控制器 4"
+        },
+        {
+          "t": 660,
+          "pos": "@anchor+29,8.5,-7",
+          "look": "@ctrl4",
+          "_note": "33 秒 对准控制器 4，等它炸开（34 秒）"
+        },
+        {
+          "t": 740,
+          "pos": "@anchor+30,11,-10",
+          "look": "@anchor+17.5,7,-16.5",
+          "_note": "37 秒 看爆炸后的烟和火"
+        },
+        {
+          "t": 810,
+          "pos": "@anchor+24,18,-22",
+          "look": "@anchor+0,6,0",
+          "_note": "40 秒 升高，废铁开始落下，开始绕场"
+        },
+        {
+          "t": 940,
+          "pos": "@anchor+-4,15,-27",
+          "look": "@anchor+0,7,0"
+        },
+        {
+          "t": 1080,
+          "pos": "@anchor+-27,13,-6",
+          "look": "@anchor+0,8,0"
+        },
+        {
+          "t": 1200,
+          "pos": "@anchor+-20,9,18",
+          "look": "@anchor+0,10,0"
+        },
+        {
+          "t": 1260,
+          "pos": "@anchor+22,5,12",
+          "look": "@boss_chest",
+          "_note": "63 秒 红线变粗、BOSS 发光：在 BOSS 正面低机位仰拍"
+        },
+        {
+          "t": 1380,
+          "pos": "@anchor+17,4,8",
+          "look": "@anchor+1.8,15,0",
+          "_note": "69 秒 推近"
+        },
+        {
+          "t": 1480,
+          "pos": "@anchor+24,14,18",
+          "look": "@anchor+1.8,13,0",
+          "_note": "74 秒 全景：升起绕过 BOSS 头顶"
+        },
+        {
+          "t": 1580,
+          "pos": "@anchor+26,32,-4",
+          "look": "@anchor+1.8,12,0"
+        },
+        {
+          "t": 1680,
+          "pos": "@anchor+14,34,-22",
+          "look": "@anchor+0,8,0",
+          "_note": "84 秒 高空俯视四条红线"
+        },
+        {
+          "t": 1770,
+          "pos": "@anchor+27,6,-8",
+          "look": "@anchor+18,1.5,0",
+          "_note": "88 秒 回到阿克塞尔（能量环扩大）"
+        },
+        {
+          "t": 1900,
+          "pos": "@anchor+25,3,-5",
+          "look": "@anchor+18,1.5,0"
+        },
+        {
+          "t": 2030,
+          "pos": "@anchor+26,3.5,-3.5",
+          "look": "@axel_body",
+          "_note": "101 秒 准备飞入"
+        },
+        {
+          "t": 2070,
+          "pos": "@anchor+24,6,8",
+          "look": "@entity:axel+0,1.2,0",
+          "look_fallback": "@anchor+12,4.5,0",
+          "_note": "103 秒 跟拍阿克塞尔飞进 BOSS 胸口"
+        },
+        {
+          "t": 2105,
+          "pos": "@anchor+16,10,14",
+          "look": "@boss_chest",
+          "_note": "105 秒 红线收回胸口"
+        },
+        {
+          "t": 2200,
+          "pos": "@anchor+26,6,12",
+          "look": "@anchor+1.8,14,0",
+          "_note": "110 秒 慢慢拉远，红光越跳越快"
+        },
+        {
+          "t": 2240,
+          "pos": "@anchor+30,4,9",
+          "look": "@boss_head",
+          "_note": "112 秒 苏醒白闪"
+        },
+        {
+          "t": 2290,
+          "pos": "@anchor+32,3,10",
+          "look": "@anchor+1.9,24,0",
+          "_note": "114 秒 抬头看白光柱"
+        },
+        {
+          "t": 2340,
+          "pos": "@anchor+33,3,10.5",
+          "look": "@anchor+1.9,22,0",
+          "_note": "117 秒 名牌期间停住，然后过渡回玩家视角"
+        }
+      ]
+    },
+    {
+      "t": 0,
+      "effect": "letterbox",
+      "id": "cine_bars",
+      "height": 0.11,
+      "in": 30,
+      "out": 30,
+      "hide_hud": true,
+      "until": 2392,
+      "_note": "全程电影黑边（隐藏快捷栏 / 血量 / 准星，保留聊天、字幕、标题）"
+    },
     {
       "t": 0,
       "id": "beam_1",
@@ -496,17 +672,6 @@
       "until": 2240
     },
     {
-      "t": 1400,
-      "id": "cam_bars",
-      "effect": "letterbox",
-      "height": 0.11,
-      "in": 20,
-      "out": 20,
-      "hide_hud": true,
-      "until": 1700,
-      "_note": "配合 ArcartX 镜头 wastebossjt；只是画面，不限制移动"
-    },
-    {
       "t": 1700,
       "target": "beam_1",
       "set": {
@@ -825,15 +990,6 @@
       "shake": 0.6,
       "dust": true,
       "_note": "7.3.10 和服务器 throw 推开玩家同一刻"
-    },
-    {
-      "t": 2300,
-      "id": "title_bars",
-      "effect": "letterbox",
-      "height": 0.11,
-      "in": 10,
-      "out": 10,
-      "until": 2372
     },
     {
       "t": 2300,

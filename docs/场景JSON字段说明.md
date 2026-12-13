@@ -114,7 +114,7 @@
 | `beam` | 两点之间的像素光束，UV 滚动表示能量流向（from → to），带泛光、流动亮点 | `from` `to` `width`(0.15) `color`(#FF2020) `core_color`(#FFD0D0) `texture`(beam/energy_flow) `core_texture`(beam/energy_core) `tile`(1 格/张) `uv_speed`(1.5 格/秒) `bloom`(1) `jitter`(0.03) `grow`(10 刻射出) `start_frac`(0) `end_frac`(1) `dots`(6) `dot_size`(0.16) `flicker`(0；1 = 每 1~2 秒断开一下) `flicker_off`(2) `alpha`(1) |
 | `sparks` | 电火花：跳动的电弧 + 火星 + 闪烁光点 | `pos` `rate`(10/秒) `radius`(0.6) `color`(#FF4040) `arcs`(2) `arc_len`(1.2) |
 | `ring_decal` | 贴地旋转印记（自动贴合地面方块顶面） | `pos` `radius`(1.2) `texture`(decal/rune_ring) `rotate_speed`(30 度/秒) `color` `alpha`(1) `fade_in`(10) `fade_out`(10) `glow`(0.35) `embers`(4/秒) |
-| `heat_haze` | 热浪扭曲（屏幕空间）；后处理关闭时改为上升热气 | `pos` `radius`(1.6) `strength`(0.15) `height`(1.2) |
+| `heat_haze` | 热气：上升、左右飘的淡色像素（1.0.3 起不再做屏幕扭曲） | `pos` `radius`(1.6) `strength`(0.15 越大越浓) `height`(1.2 升多高) `color`(#FF8060) |
 | `fog_spread` | 地面扩散的像素黑雾 | `pos` `radius_from`(0.5) `radius_to`(4) `ticks`(30) `hold`(60) `fade`(20) `color`(#2A0808) `ember_color` `density`(1) `height`(1.6) |
 | `fade_entity` | 实体「从雾里显形」：浓烟遮住出现瞬间后逐渐变稀（不改 ArcartX 模型） | `follow` `follow_fallback` `ticks`(30) `height`(2.4) `radius`(0.9) `color` `density`(1.5) |
 | `debris_burst` | 爆炸碎片：客户端物理方块 + 像素碎片 + 火花 + 烟 | `pos` `count`(24) `speed`(0.6 格/刻) `lifetime`(60) `size`(0.35) `color`(#6B5A4E) `spark_color` `up`(0.6) `smoke`(true) |
@@ -122,7 +122,7 @@
 | `glow_cracks` | BOSS 体表红光裂纹 + 胸口光晕，心跳脉冲 | `pos`/`follow` `radius`(4.5) `height`(14) `color`(#FF2A1A) `pulse_period`(24 刻) `intensity`(1) `cracks`(40) `embers`(8/秒) `chest`([0,11,0]) `chest_size`(2.5) |
 | `trail` | 跟随实体的光带拖尾；实体不在时按 from→to 走预设路径 | `follow` `from` `to` `ticks`(60) `ease`(ease_in) `width`(0.6) `color` `length`(6) `embers`(2/刻) |
 | `burst_ring` | 一圈向外爆开的光环 | `pos` `radius`(5) `ticks`(8) `color` `count`(28) |
-| `shockwave` | 地面冲击波环 + 空气扭曲 + 扬尘，扫过玩家时轻震 | `pos` `radius_to`(24) `ticks`(20) `color` `alpha`(0.8) `distortion`(0.6) `shake`(0.6) `dust`(true) |
+| `shockwave` | 地面冲击波环 + 扬尘，扫过玩家时轻震 | `pos` `radius_to`(24) `ticks`(20) `color` `alpha`(0.8) `shake`(0.6) `dust`(true) |
 | `warning_circle` | 贴地预警圈：外圈固定、内圈收缩到 0 时爆炸；**任何画质都不降级** | `pos` `radius`(6) `ticks`(50) `color`(#FF2A2A) `fill_alpha`(0.16) |
 | `projectile_trail` | 炮弹拖尾（模型仍是服务器 ArcartX 实体） | `from`(@event+0,30,0) `to`(@event) `ticks`(40) `ease`(linear) `color`(#A8D8FF) `width`(0.35) `length`(8) |
 | `impact_flash` | 落地爆炸闪光 + 贴地光斑（模拟动态光，低画质只留闪光） | `pos` `radius`(10) `ticks`(8) `color`(#CFE8FF) `stars`(16) |
@@ -135,12 +135,15 @@
 | 效果 | 说明 | 参数 |
 |---|---|---|
 | `screen_flash` | 全屏闪光，受玩家「闪光强度」设置控制 | `color`(#FFFFFF) `in`(2) `hold`(4) `out`(20) `strength`(1) |
-| `chromatic` | 色差（RGB 错位） | `strength`(0.5) `ticks`(10) |
+| `chromatic` | 色差闪烁：屏幕左右边缘错开的红 / 青像素条（受「闪光强度」控制） | `strength`(0.5) `ticks`(10) |
 | `fov_kick` | FOV 瞬间变化后回弹 | `amount`(10) `ticks`(10) |
 | `screen_shake` | 震屏，按距离衰减（near 内全强度，radius 外为 0）；玩家可关闭 | `pos` `strength`(1) `near`(20) `radius`(40) `ticks`(16) `freq`(1) |
 | `letterbox` | 电影黑边，同时隐藏原版 HUD（不隐藏聊天 / 字幕 / 标题 / 其他 MOD 的界面，所以 SendCaption 字幕照常显示）；只是画面，不限制移动 | `height`(0.11) `in`(20) `out`(20) `hold`(60) `hide_hud`(true) `color` |
 | `title_card` | BOSS 名牌：像素大字 + 副标题 + 扫光 + 上滑淡出 | `title` `subtitle` `color`(#FF3030) `sub_color`(#A0A0A0) `scale`(4) `sub_scale`(1.5) `y`(0.42) `in`(10) `hold`(50) `out`(12) `sweep`(true) `line`(true) |
 | `edge_vignette` | 屏幕边缘闪色（像素台阶暗角） | `color`(#FF2020) `ticks`(12) `in`(3) `alpha`(0.6) `size`(0.12) |
+| `camera` | 演出镜头（一镜到底）：按关键帧平滑移动，始终看向 look 点；开头从玩家视角过渡进来，结尾过渡回去；中途加入也先过渡。镜头卡进方块时自动拉出来。玩家可在 MOD 设置或 `/gcinec camera off` 关掉 | `keys`（数组，每帧 `t` 刻 / `pos` / `look` / 可选 `roll` `fov` `pos_fallback` `look_fallback`） `blend_in`(40) `blend_out`(40) `lock_move`(true 屏蔽本地移动按键) `avoid_walls`(true) `max_distance`(128) |
+
+**改镜头：** 关键帧在 `wasteground_awaken.json` 第一条 `camera` 里，坐标都相对锚点（BOSS 出生点），BOSS 正面按 +X（阿克塞尔那一侧）。改完 `/gcinec reload`，再 `/gcinec preview wasteground_awaken 60` 从第 60 秒看。关键帧之间是平滑曲线（不会在关键帧处顿一下），两帧写同一个位置 = 停住。`look` 可以写 `@entity:axel+0,1.2,0` 跟拍实体（找不到实体时用 `look_fallback`）。
 
 ---
 
@@ -148,11 +151,11 @@
 
 | 档位 | 区别 |
 |---|---|
-| 低 | 关闭扭曲、色差、贴地光斑；粒子 30%；废铁每 2 秒 1 块（落点和别人一致）；光束无泛光 |
+| 低 | 关闭贴地光斑；粒子 30%（热气 40%）；废铁每 2 秒 1 块（落点和别人一致）；光束无泛光 |
 | 中 | 全部效果，粒子 60% |
 | 高 | 全部效果，粒子 100% |
 
-默认跟随原版「粒子」设置（全部 → 高，减少 → 中，最少 → 低）。检测到 Oculus / Iris 光影开启时关闭扭曲和色差。预警圈、名牌、黑边任何档位都不降级。
+默认跟随原版「粒子」设置（全部 → 高，减少 → 中，最少 → 低）。预警圈、名牌、黑边、演出镜头任何档位都不降级。1.0.3 起没有任何读取屏幕画面的全屏后处理，所以不存在「开了某个渲染 MOD 就黑屏」的问题。
 
 ---
 
@@ -165,7 +168,7 @@
 | `/gcinec event <场景> <事件> [半径] [刻]` | 在脚下触发事件，例如 `/gcinec event wasteground_bombard strike` |
 | `/gcinec skip` | 本地跳过 |
 | `/gcinec reload` | 重载场景 JSON 并显示错误 |
-| `/gcinec post on\|off` | 全屏后处理（扭曲 / 色差）开关，遇到黑屏先关掉 |
+| `/gcinec camera on\|off` | 演出镜头开关（关掉后保持自己的视角，特效照常） |
 | `/gcinec debug` | 左上角显示场景 / 当前刻 / 效果数，世界里标出锚点（黄）和命名点（蓝） |
 | `/gcinec list` | 已加载的场景和 JSON 错误 |
 

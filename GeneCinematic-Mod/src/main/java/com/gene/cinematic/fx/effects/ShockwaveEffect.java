@@ -1,10 +1,8 @@
 package com.gene.cinematic.fx.effects;
 
-import com.gene.cinematic.config.Quality;
 import com.gene.cinematic.fx.Effect;
 import com.gene.cinematic.render.Blend;
 import com.gene.cinematic.render.CameraFx;
-import com.gene.cinematic.render.FrameState;
 import com.gene.cinematic.render.Ground;
 import com.gene.cinematic.render.Particle;
 import com.gene.cinematic.render.PixelParticles;
@@ -17,9 +15,9 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Random;
 
 /**
- * shockwave：地面冲击波环 + 空气扭曲，波前跟着扬尘；扫过本地玩家时轻震 0.3 秒。
+ * shockwave：地面冲击波环，波前跟着扬尘；扫过本地玩家时轻震 0.3 秒。
  * （服务器同一时刻用 MM throw 把玩家推开，这里只负责画面。）
- * 参数：pos、radius_to(24)、ticks(20)、color(#FFFFFF)、alpha(0.8)、distortion(0.6)、shake(0.6)、dust(true)
+ * 参数：pos、radius_to(24)、ticks(20)、color(#FFFFFF)、alpha(0.8)、shake(0.6)、dust(true)
  */
 public final class ShockwaveEffect extends Effect {
 
@@ -74,15 +72,6 @@ public final class ShockwaveEffect extends Effect {
                 CameraFx.kick(p.num("shake", 0.6, now), 6);
             }
         }
-    }
-
-    @Override
-    public void frame(FrameState fs, double t) {
-        if (!Quality.postFx()) return;
-        Vec3 c = pos("pos", 0);
-        if (c == null) return;
-        double k = Math.min(1, age(t) / Math.max(1, p.num("ticks", 20, t)));
-        fs.shocks.add(new FrameState.Distort(new Vec3(c.x, gy(c) + 1, c.z), radiusAt(t), p.num("distortion", 0.6, t) * (1 - k)));
     }
 
     @Override

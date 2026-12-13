@@ -61,6 +61,16 @@ final class GcineMechanic implements ITargetedEntitySkill {
         this.args = cfg.getPlaceholderString(new String[]{"args"}, "");
     }
 
+    /**
+     * MM 的目标选择器默认会把「创造 / 旁观模式」的玩家过滤掉，除非机制自己声明要选中他们。
+     * gcine 只负责通知客户端播画面，不改游戏状态，所以创造模式的管理员也要能收到。
+     * （1.0.0 没写这个，管理员用创造模式测试时 @pir 选不到任何人，导演什么都不发。）
+     */
+    @Override
+    public boolean getTargetsCreatives() {
+        return true;
+    }
+
     @Override
     public SkillResult castAtEntity(SkillMetadata data, AbstractEntity target) {
         if (target == null || !target.isPlayer()) return SkillResult.INVALID_TARGET;
